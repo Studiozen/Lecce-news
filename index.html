@@ -98,54 +98,31 @@
       </div>
 
     </section>
+<!-- PARTITE -->
+<section class="score-section" id="partite">
 
-    <!-- PARTITE -->
-    <section class="score-section" id="partite">
+  <div class="section-heading light">
+    <div>
+      <p class="eyebrow">SERIE A</p>
+      <h2>Partite & risultati</h2>
+    </div>
+    <span class="section-note" id="matchUpdated">
+      Caricamento calendario...
+    </span>
+  </div>
 
-      <div class="section-heading light">
-        <div>
-          <p class="eyebrow">SERIE A</p>
-          <h2>Partite & risultati</h2>
-        </div>
+  <div class="match-card">
+    <div class="match-label">PROSSIMA PARTITA</div>
+    <div id="nextMatch">
+      Caricamento partita...
+    </div>
+  </div>
 
-        <span class="section-note">
-          Risultati da collegare a una fonte sportiva
-        </span>
-      </div>
+  <div id="matchList"></div>
 
-      <div class="match-card">
-
-        <div class="match-label">
-          LECCE · CALENDARIO E RISULTATI
-        </div>
-
-        <div class="teams">
-
-          <div class="team">
-            <span class="team-badge">USL</span>
-            <b>LECCE</b>
-          </div>
-
-          <div class="score">
-            — <small>VS</small> —
-          </div>
-
-          <div class="team">
-            <span class="team-badge opponent">?</span>
-            <b>AVVERSARIO</b>
-          </div>
-
-        </div>
-
-        <p class="match-foot">
-          Calendario e risultati ufficiali non ancora collegati.
-        </p>
-
-      </div>
-
-    </section>
-
-    <!-- SQUADRA -->
+</section>
+    
+   <!-- SQUADRA -->
     <section class="section-block two-col" id="squadra">
 
       <div>
@@ -446,4 +423,69 @@
   </script>
 
 </body>
-</html>
+<script>
+(async function () {
+  const next = document.getElementById("nextMatch");
+  const list = document.getElementById("matchList");
+  const updated = document.getElementById("matchUpdated");
+
+  function formatDate(date) {
+    return new Date(date + "T12:00:00")
+      .toLocaleDateString("it-IT", {
+        weekday: "long",
+        day: "numeric",
+        month: "long"
+      });
+  }
+
+  try {
+    const response = await fetch(
+      "data/lecce-matches.json?t=" + Date.now()
+    );
+
+    if (!response.ok) throw new Error("Calendario non disponibile");
+
+    const data = await response.json();
+    const match = data.nextMatch;
+
+    if (!match) {
+      next.textContent = "Prossima partita non disponibile.";
+    } else {
+      next.innerHTML = `
+        <div class="teams">
+          <div class="team">
+            <span class="team-badge">USL</span>
+            <b>${match.home === "US Lecce" ? "LECCE" : match.home}</b>
+          </div>
+          <div class="score">VS</div>
+          <div class="team">
+            <span class="team-badge opponent">⚽</span>
+            <b>${match.away === "US Lecce" ? "LECCE" : match.away}</b>
+          </div>
+        </div>
+        <p class="match-foot">
+          ${formatDate(match.date)}
+          ${match.time ? " · " + match.time : ""}
+        </p>
+      `;
+    }
+
+    list.innerHTML = "<h3>Prossime giornate</h3>";
+
+    data.upcoming.forEach(match => {
+      const row = document.createElement("p");
+      row.className = "match-foot";
+      row.textContent =
+        `${formatDate(match.date)} · ${match.home} - ${match.away}`;
+      list.appendChild(row);
+    });
+
+    updated.textContent = "Calendario aggiornato";
+
+  } catch (error) {
+    next.textContent = "Calendario temporaneamente non disponibile.";
+    updated.textContent = "Errore di caricamento";
+    console.error(error);
+  }
+})();
+</script>
