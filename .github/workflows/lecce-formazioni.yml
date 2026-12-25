@@ -3,10 +3,14 @@ name: Formazioni ufficiali Lecce
 on:
   workflow_dispatch:
   schedule:
-    - cron: "15 */2 * * *"
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: write
+
+concurrency:
+  group: lecce-formazioni
+  cancel-in-progress: true
 
 jobs:
   aggiorna-formazioni:
@@ -23,194 +27,385 @@ jobs:
           python - <<'PY'
           import json
           import os
-          import urllib.request
+          import re
           import urllib.parse
+          import urllib.request
+          import urllib.error
           from pathlib import Path
           from datetime import datetime, timezone
 
-          KEY = os.environ.get("GOAL_API_KEY")
-          BASE = "https://api.goal-api.com/v1"
+          API_BASE = "https://api.goal-api.com/v1"
+          LEAGUE_ID = "cmr77dvpd006yrx06zig7907g"
 
-          if not KEY:
-              raise RuntimeError("Secret GOAL_API_KEY mancante")
+          API_KEY = os.environ.get("GOAL_API_KEY")
+          if not API_KEY:
+              raise RuntimeError("Secret GOAL_API_KEY mancante.")
 
-          def api(path, params=None):
-              url = BASE + path
+          def api_get(path, params=None):
+              url = API_BASE + path
 
               if params:
                   url += "?" + urllib.parse.urlencode(params)
 
-              req = urllib.request.Request(
+              request = urllib.request.Request(
                   url,
                   headers={
-                      "Authorization": "Bearer " + KEY,
+                      "Authorization": "Bearer " + API_KEY,
                       "Accept": "application/json"
-                  }
+                  },
+                  method="GET"
               )
 
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  result = json.loads(response.read().decode("utf-8"))
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      raw = response.read()
+              except urllib.error.HTTPError as error:
+                  if error.code == 204:
+                      return None
 
-              if not result.get("success"):
-                  raise RuntimeError("Risposta GOAL API non valida")
+                  detail = error.read().decode(
+                      "utf-8", errors="replace"
+                  )
 
-              return result.get("data")
+                  raise RuntimeError(
+                      f"GOAL API HTTP {error.code}: {detail[:300]}"
+                  ) from error
+
+              if not raw:
+                  return None
+
+              try:
+                  payload = json.loads(raw.decode("utf-8"))
+              except json.JSONDecodeError as error:
+                  raise RuntimeError(
+                      "GOAL API ha restituito JSON non valido."
+                  ) from error
+
+              if payload.get("success") is not True:
+                  message = (
+                      payload.get("message")
+                      or payload.get("error")
+                      or "risposta non riuscita"
+                  )
+                  raise RuntimeError(f"GOAL API: {message}")
+
+              return payload.get("data")
+
+          def team_name(value):
+              if isinstance(value, dict):
+                  return value.get("name") or ""
+              return str(value or "")
+
+          def coach_name(value):
+              if isinstance(value, str):
+                  return value
+
+              if isinstance(value, dict):
+                  return (
+                      value.get("name")
+                      or value.get("coachName")
+                      or value.get("lineupPlayer")
+                      or None
+                  )
+
+              if isinstance(value, list):
+                  for item in value:
+                      name = coach_name(item)
+                      if name:
+                          return name
+
+              return None
+
+          def player_row(player):
+              if not isinstance(player, dict):
+                  return {
+                      "name": str(player or "Giocatore"),
+                      "number": None,
+                      "position": None,
+                      "grid": None
+                  }
+
+              return {
+                  "name": (
+                      player.get("lineupPlayer")
+                      or player.get("name")
+                      or "Giocatore"
+                  ),
+                  "number": player.get("lineupNumber"),
+                  "position": player.get("playerPosition"),
+                  "grid": player.get("lineupPosition")
+              }
+
+          def build_team(name, side, formation):
+              side = side if isinstance(side, dict) else {}
+
+              starters = side.get("startingLineups") or []
+              substitutes = side.get("substitutes") or []
+
+              if not isinstance(starters, list):
+                  starters = []
+
+              if not isinstance(substitutes, list):
+                  substitutes = []
+
+              return {
+                  "name": name,
+                  "formation": formation or side.get("formation"),
+                  "coach": coach_name(side.get("coach")),
+                  "startXI": [
+                      player_row(p) for p in starters
+                  ],
+                  "substitutes": [
+                      player_row(p) for p in substitutes
+                  ]
+              }
+
+          now = datetime.now(timezone.utc)
 
           output = {
-              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "updatedAt": now.isoformat(),
               "source": "GOAL API",
-              "status": "unavailable",
+              "status": "pending",
               "message": "Formazioni ufficiali non ancora disponibili.",
               "fixture": None,
               "teams": []
           }
 
-          calendar_file = Path("data/lecce-matches.json")
+          calendar_path = Path("data/lecce-matches.json")
 
-          if not calendar_file.exists():
-              raise RuntimeError("Calendario non trovato")
-
-          calendar = json.loads(
-              calendar_file.read_text(encoding="utf-8")
-          )
-
-          next_match = calendar.get("nextMatch")
-
-          if not next_match or not next_match.get("date"):
-              raise RuntimeError("Prossima partita non disponibile")
-
-          match_date = next_match["date"]
-
-          # CERCA LA SERIE A ITALIANA
-          leagues = api(
-              "/leagues",
-              {
-                  "search": "Serie A",
-                  "limit": 100
-              }
-          )
-
-          league = next(
-              (
-                  item for item in leagues
-                  if item.get("name", "").strip().lower() == "serie a"
-                  and item.get("countryName", "").strip().lower() == "italy"
-                  and item.get("season") == "2026/2027"
-              ),
-              None
-          )
-
-          if not league:
+          if not calendar_path.exists():
               raise RuntimeError(
-                  "Serie A italiana 2026/2027 non trovata"
+                  "Non trovo data/lecce-matches.json."
               )
 
-          league_id = league["id"]
+          calendar = json.loads(
+              calendar_path.read_text(encoding="utf-8")
+          )
 
-          # CERCA LE PARTITE DELLA SERIE A NELLA DATA
-          fixtures = api(
-              "/fixtures/date/" + match_date,
+          next_match = calendar.get("nextMatch") or {}
+          match_date = next_match.get("date")
+
+          if not match_date or not re.fullmatch(
+              r"\d{4}-\d{2}-\d{2}", match_date
+          ):
+              raise RuntimeError(
+                  "La data della prossima partita non è valida."
+              )
+
+          # CERCA LE PARTITE DELLA SERIE A
+          fixtures = api_get(
+              f"/fixtures/date/{match_date}",
               {
-                  "leagueId": league_id,
-                  "limit": 100
+                  "leagueId": LEAGUE_ID,
+                  "limit": 100,
+                  "offset": 0
               }
           )
 
-          fixture = next(
-              (
-                  item for item in fixtures
-                  if "lecce" in (
-                      item.get("homeTeam", {}).get("name", "")
-                      + " "
-                      + item.get("awayTeam", {}).get("name", "")
-                  ).lower()
-              ),
-              None
-          )
+          if fixtures is None:
+              fixtures = []
 
-          if fixture:
-              fixture_id = fixture["id"]
+          elif isinstance(fixtures, dict):
+              fixtures = fixtures.get("fixtures") or []
 
-              home = fixture.get("homeTeam", {}).get("name", "")
-              away = fixture.get("awayTeam", {}).get("name", "")
+          if not isinstance(fixtures, list):
+              raise RuntimeError(
+                  "Formato elenco partite GOAL API non riconosciuto."
+              )
+
+          fixture = None
+
+          for item in fixtures:
+              if not isinstance(item, dict):
+                  continue
+
+              home = team_name(item.get("homeTeam"))
+              away = team_name(item.get("awayTeam"))
+
+              if "lecce" in (
+                  home + " " + away
+              ).lower():
+                  fixture = item
+                  break
+
+          if not fixture:
+              output["status"] = "no_fixture"
+
+              output["message"] = (
+                  "Non è stata trovata una partita del Lecce "
+                  "per la data indicata dal calendario. "
+                  "Il calendario principale non è stato modificato."
+              )
+
+          else:
+              fixture_id = (
+                  fixture.get("id")
+                  or fixture.get("matchId")
+              )
+
+              if fixture_id is None:
+                  raise RuntimeError(
+                      "GOAL API non ha restituito l'ID della partita."
+                  )
+
+              home = team_name(fixture.get("homeTeam"))
+              away = team_name(fixture.get("awayTeam"))
+
+              kickoff = fixture.get("kickoffUtc")
+
+              if not kickoff:
+                  kickoff_date = (
+                      fixture.get("matchDate") or match_date
+                  )
+                  kickoff_time = fixture.get("matchTime")
+
+                  if kickoff_time:
+                      kickoff = (
+                          f"{kickoff_date}T{kickoff_time}:00Z"
+                      )
 
               output["fixture"] = {
                   "id": fixture_id,
-                  "date": fixture.get("kickoffUtc") or match_date,
+                  "date": kickoff or match_date,
                   "home": home,
                   "away": away
               }
 
-              # RECUPERA LE FORMAZIONI
-              lineups = api(
-                  "/fixtures/" + str(fixture_id) + "/lineups"
-              )
+              # CONTROLLA LE FORMAZIONI SOLO VICINO ALLA PARTITA
+              should_check_lineups = True
 
-              def player_row(player):
-                  return {
-                      "name": player.get("lineupPlayer") or "Giocatore",
-                      "number": player.get("lineupNumber"),
-                      "position": player.get("playerPosition"),
-                      "grid": player.get("lineupPosition")
-                  }
+              if kickoff:
+                  try:
+                      kickoff_dt = datetime.fromisoformat(
+                          kickoff.replace("Z", "+00:00")
+                      )
 
-              def build_team(name, side, formation):
-                  side = side or {}
-                  coaches = side.get("coach") or []
+                      if kickoff_dt.tzinfo is None:
+                          kickoff_dt = kickoff_dt.replace(
+                              tzinfo=timezone.utc
+                          )
 
-                  coach = (
-                      coaches[0].get("lineupPlayer")
-                      if coaches else None
-                  )
+                      seconds_to_kickoff = (
+                          kickoff_dt - now
+                      ).total_seconds()
 
-                  return {
-                      "name": name,
-                      "formation": formation,
-                      "coach": coach,
-                      "startXI": [
-                          player_row(p)
-                          for p in side.get("startingLineups", [])
-                      ],
-                      "substitutes": [
-                          player_row(p)
-                          for p in side.get("substitutes", [])
-                      ]
-                  }
+                      if seconds_to_kickoff > 2 * 60 * 60:
+                          should_check_lineups = False
 
-              output["teams"] = [
-                  build_team(
-                      home,
-                      lineups.get("home"),
-                      lineups.get("homeFormation")
-                  ),
-                  build_team(
-                      away,
-                      lineups.get("away"),
-                      lineups.get("awayFormation")
-                  )
-              ]
+                  except ValueError:
+                      should_check_lineups = True
 
-              if lineups.get("hasLineups"):
-                  output["status"] = "available"
+              if not should_check_lineups:
+
                   output["message"] = (
-                      "Formazioni ufficiali disponibili."
+                      "Partita individuata. Il controllo delle "
+                      "formazioni inizierà due ore prima "
+                      "del calcio d'inizio."
                   )
+
               else:
-                  output["message"] = (
-                      "In attesa della pubblicazione delle formazioni."
+
+                  # RECUPERA LE FORMAZIONI
+                  lineups = api_get(
+                      "/fixtures/"
+                      + urllib.parse.quote(
+                          str(fixture_id), safe=""
+                      )
+                      + "/lineups"
                   )
 
-          Path("data").mkdir(exist_ok=True)
+                  if not isinstance(lineups, dict):
+                      lineups = {}
 
-          Path("data/lecce-lineup.json").write_text(
-              json.dumps(output, ensure_ascii=False, indent=2),
+                  home_data = lineups.get("home") or {}
+                  away_data = lineups.get("away") or {}
+
+                  output["teams"] = [
+                      build_team(
+                          home,
+                          home_data,
+                          lineups.get("homeFormation")
+                      ),
+                      build_team(
+                          away,
+                          away_data,
+                          lineups.get("awayFormation")
+                      )
+                  ]
+
+                  total_starters = sum(
+                      len(team["startXI"])
+                      for team in output["teams"]
+                  )
+
+                  if total_starters:
+                      output["status"] = "available"
+                      output["message"] = (
+                          "Formazioni disponibili."
+                      )
+
+                  else:
+                      output["message"] = (
+                          "La partita è stata trovata. "
+                          "Le formazioni ufficiali non sono "
+                          "ancora state pubblicate."
+                      )
+
+          # EVITA COMMIT INUTILI SE I DATI NON CAMBIANO
+          output_path = Path("data/lecce-lineup.json")
+
+          if output_path.exists():
+              try:
+                  previous = json.loads(
+                      output_path.read_text(encoding="utf-8")
+                  )
+
+                  previous_data = {
+                      key: value
+                      for key, value in previous.items()
+                      if key != "updatedAt"
+                  }
+
+                  current_data = {
+                      key: value
+                      for key, value in output.items()
+                      if key != "updatedAt"
+                  }
+
+                  if previous_data == current_data:
+                      output["updatedAt"] = previous.get(
+                          "updatedAt", now.isoformat()
+                      )
+
+              except (json.JSONDecodeError, AttributeError):
+                  pass
+
+          output_path.parent.mkdir(
+              parents=True,
+              exist_ok=True
+          )
+
+          output_path.write_text(
+              json.dumps(
+                  output,
+                  ensure_ascii=False,
+                  indent=2
+              ) + "\n",
               encoding="utf-8"
           )
 
           print("Fonte:", output["source"])
           print("Stato:", output["status"])
+          print("Partita:", output["fixture"])
           print("Squadre:", len(output["teams"]))
 
+          print(
+              "Titolari:",
+              sum(
+                  len(team["startXI"])
+                  for team in output["teams"]
+              )
+          )
           PY
 
       - name: Salva formazioni
@@ -221,7 +416,7 @@ jobs:
           git add data/lecce-lineup.json
 
           if git diff --cached --quiet; then
-            echo "Nessuna modifica."
+            echo "Nessuna modifica ai dati delle formazioni."
           else
             git commit -m "Aggiorna formazioni Lecce con GOAL API"
             git push
