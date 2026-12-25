@@ -1,7 +1,13 @@
 {
-  "source": "API-Football",
-  "status": "unavailable",
-  "message": "Formazione ufficiale non ancora disponibile.",
-  "fixture": null,
+  "updatedAt": "2026-12-25T20:32:47.735845+00:00",
+  "source": "GOAL API",
+  "status": "pending",
+  "message": "Partita individuata. Il controllo delle formazioni inizierà due ore prima del calcio d'inizio.",
+  "fixture": {
+    "id": "cmu75jxh94e6ukm08k46clxax",
+    "date": "2027-01-03T14:00:00.000Z",
+    "home": "Como",
+    "away": "Lecce"
+  },
   "teams": []
 }
