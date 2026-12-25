@@ -6,6 +6,6 @@
 .feature-image {
   background:
     linear-gradient(#0003, #0003),
-    url("risorse/NOME-IMMAGINE.jpg")
+    url("assets/Stadio_Via_del_mare_Lecce-Salernitana_3_settembre_2023.jpg")
     center/cover no-repeat;
 }
