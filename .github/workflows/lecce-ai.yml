@@ -1,4 +1,3 @@
-
 name: Lecce News - Aggiornamento automatico
 
 on:
@@ -22,10 +21,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cerca notizie sul Lecce
+      - name: Cerca notizie sull'US Lecce
         run: |
           python - <<'PY'
           import json
+          import re
           import urllib.request
           import xml.etree.ElementTree as ET
           from datetime import datetime, timezone
@@ -34,11 +34,16 @@ jobs:
           from urllib.parse import quote
 
           queries = [
-              '"US Lecce" -site:pianetalecce.it',
-              '"Lecce calcio" -site:pianetalecce.it'
+              '"US Lecce" calcio',
+              '"Lecce calcio"',
+              '"Unione Sportiva Lecce"'
           ]
 
-          excluded = ("pianeta lecce", "pianetalecce")
+          excluded = (
+              "pianeta lecce",
+              "pianetalecce"
+          )
+
           news = []
           seen = set()
 
@@ -77,7 +82,13 @@ jobs:
                   if not title or not link:
                       continue
 
-                  if any(word in (title + source).lower() for word in excluded):
+                  # Il titolo deve parlare esplicitamente del Lecce.
+                  if not re.search(r"\blecce\b", title, re.IGNORECASE):
+                      continue
+
+                  # Esclude le fonti indicate.
+                  if any(word in (title + " " + source).casefold()
+                         for word in excluded):
                       continue
 
                   if link in seen:
@@ -116,10 +127,10 @@ jobs:
               encoding="utf-8"
           )
 
-          print("Notizie raccolte:", len(output["news"]))
+          print("Notizie sul Lecce raccolte:", len(output["news"]))
           PY
 
-      - name: Salva le bozze
+      - name: Salva le notizie
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -129,6 +140,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nessuna nuova modifica."
           else
-            git commit -m "Aggiorna bozze notizie Lecce"
+            git commit -m "Aggiorna notizie US Lecce"
             git push
           fi
