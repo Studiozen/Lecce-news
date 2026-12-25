@@ -22,11 +22,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cerca notizie sull'US Lecce
+      - name: Cerca notizie esclusivamente sull'US Lecce
         run: |
           python - <<'PY'
           import json
           import re
+          import html
           import urllib.request
           import xml.etree.ElementTree as ET
           from datetime import datetime, timezone
@@ -36,13 +37,28 @@ jobs:
 
           queries = [
               '"US Lecce" calcio',
-              '"Lecce calcio"',
-              '"Unione Sportiva Lecce"'
+              '"Lecce Calcio" squadra',
+              '"Unione Sportiva Lecce"',
+              '"Lecce" Serie A calcio mercato'
           ]
 
-          excluded = (
+          excluded_sources = (
+              "instagram",
+              "facebook",
+              "tiktok",
+              "youtube",
               "pianeta lecce",
               "pianetalecce"
+          )
+
+          # Parole che indicano che il titolo parla del club.
+          club_context = re.compile(
+              r"\b("
+              r"us lecce|lecce calcio|unione sportiva lecce|"
+              r"lecce|giallorossi|giallorosso|"
+              r"salentini|salentino"
+              r")\b",
+              re.IGNORECASE
           )
 
           news = []
@@ -68,9 +84,13 @@ jobs:
                   continue
 
               for item in root.findall("./channel/item"):
-                  title = (item.findtext("title") or "").strip()
+                  title = html.unescape(
+                      (item.findtext("title") or "").strip()
+                  )
                   link = (item.findtext("link") or "").strip()
-                  description = (item.findtext("description") or "").strip()
+                  description = html.unescape(
+                      (item.findtext("description") or "").strip()
+                  )
                   pub_date = (item.findtext("pubDate") or "").strip()
 
                   source_node = item.find("source")
@@ -83,15 +103,28 @@ jobs:
                   if not title or not link:
                       continue
 
-                  # Il titolo deve parlare esplicitamente del Lecce.
-                  if not re.search(r"\blecce\b", title, re.IGNORECASE):
+                  # Esclude social e fonti non desiderate.
+                  source_lower = source.casefold()
+                  if any(word in source_lower for word in excluded_sources):
                       continue
 
-                  # Esclude le fonti indicate.
-                  if any(word in (title + " " + source).casefold()
-                         for word in excluded):
+                  # Il titolo deve identificare chiaramente il Lecce.
+                  if not club_context.search(title):
                       continue
 
+                  # Evita risultati generici sul Salento o sulla città.
+                  if re.search(
+                      r"\b(salento|salentini|salentino)\b",
+                      title,
+                      re.IGNORECASE
+                  ) and not re.search(
+                      r"\b(lecce|giallorossi|giallorosso)\b",
+                      title,
+                      re.IGNORECASE
+                  ):
+                      continue
+
+                  # Evita duplicati.
                   if link in seen:
                       continue
 
@@ -128,7 +161,7 @@ jobs:
               encoding="utf-8"
           )
 
-          print("Notizie sul Lecce raccolte:", len(output["news"]))
+          print("Notizie dedicate al Lecce:", len(output["news"]))
           PY
 
       - name: Salva le notizie
