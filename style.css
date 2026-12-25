@@ -1,6 +1,3 @@
-/* =========================================
-   LECCE NEWS - GRAFICA PROFESSIONALE
-========================================= */
 
 :root {
   --red: #a90f32;
@@ -344,8 +341,6 @@ img {
   min-height: 160px;
 }
 
-/* CORREZIONE: NOTIZIE SENZA IMMAGINE */
-
 .mini-news:not(:has(img)) {
   grid-template-columns: 1fr;
 }
@@ -365,12 +360,12 @@ img {
   margin: 7px 0;
 }
 
-/* PARTITE */
+/* PARTITE E RISULTATI */
 
 .score-section {
   background: var(--black);
   color: white;
-  padding: 65px 5%;
+  padding: 70px 5%;
 }
 
 .light h2 {
@@ -382,20 +377,22 @@ img {
 }
 
 .match-card {
-  background: #22242b;
-  border: 1px solid #393b43;
+  background: linear-gradient(145deg, #292b32, #1b1c21);
+  border: 1px solid #41434b;
   border-top: 4px solid var(--yellow);
-  border-radius: 8px;
-  padding: 30px;
-  max-width: 850px;
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 900px;
   margin: auto;
+  box-shadow: 0 12px 35px rgba(0,0,0,.25);
 }
 
 .match-label {
   text-align: center;
   color: var(--yellow);
-  font-size: 11px;
-  font-weight: bold;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
 }
 
 .teams {
@@ -410,40 +407,101 @@ img {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 900;
 }
 
 .team-badge {
-  width: 58px;
-  height: 58px;
+  width: 68px;
+  height: 68px;
   display: grid;
   place-items: center;
   background: var(--red);
   color: var(--yellow);
+  font-size: 20px;
   font-weight: 900;
   border-radius: 50%;
+  border: 3px solid var(--yellow);
 }
 
 .opponent {
   background: #555;
   color: white;
+  border-color: #888;
 }
 
 .score {
-  font-size: 35px;
+  font-size: 38px;
   font-weight: 900;
   color: var(--yellow);
 }
 
-.score small {
-  font-size: 12px;
-}
-
 .match-foot {
   text-align: center;
-  color: #aaa;
-  font-size: 12px;
+  color: #bbb;
+  font-size: 13px;
+}
+
+/* PROSSIME GIORNATE E RISULTATI */
+
+.match-history {
+  max-width: 1000px;
+  margin: 38px auto 0;
+  padding: 25px;
+  background: #1b1c21;
+  border: 1px solid #393b43;
+  border-radius: 12px;
+}
+
+.match-history h3 {
+  color: var(--yellow);
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 20px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #41434b;
+}
+
+.match-history .match-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  text-align: left;
+  color: white;
+  background: #292b32;
+  border: 1px solid #393b43;
+  border-left: 5px solid var(--red);
+  border-radius: 8px;
+  padding: 16px 18px;
+  margin: 11px 0;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .2s, transform .2s;
+}
+
+.match-history .match-foot:hover {
+  background: #353740;
+  transform: translateX(3px);
+}
+
+.match-history .result-row {
+  border-left-color: var(--yellow);
+  font-weight: 900;
+}
+
+.match-history .upcoming-row {
+  border-left-color: var(--red);
+}
+
+#resultsList .match-foot {
+  color: white;
+}
+
+#matchList .match-foot {
+  color: #eee;
 }
 
 /* SQUADRA E MERCATO */
@@ -765,6 +823,10 @@ footer > small {
     padding: 20px 10px;
   }
 
+  .teams {
+    gap: 8px;
+  }
+
   .score {
     font-size: 25px;
   }
@@ -774,11 +836,26 @@ footer > small {
   }
 
   .team-badge {
-    width: 45px;
-    height: 45px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .match-history {
+    padding: 17px 10px;
+    margin-top: 25px;
+  }
+
+  .match-history h3 {
+    font-size: 18px;
+  }
+
+  .match-history .match-foot {
+    font-size: 12px;
+    padding: 13px 10px;
+    line-height: 1.5;
   }
 
   .market-row {
     align-items: flex-start;
   }
-} 
+}
