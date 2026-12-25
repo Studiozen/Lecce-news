@@ -4,7 +4,7 @@ name: Lecce News - Aggiornamento automatico
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Cerca notizie esclusivamente sull'US Lecce
+      - name: Raccogli e prepara le notizie
         run: |
           python - <<'PY'
           import json
@@ -30,41 +30,101 @@ jobs:
           import html
           import urllib.request
           import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
           from datetime import datetime, timezone
           from email.utils import parsedate_to_datetime
           from pathlib import Path
           from urllib.parse import quote
 
-          queries = [
+          QUERIES = [
               '"US Lecce" calcio',
               '"Lecce Calcio" squadra',
               '"Unione Sportiva Lecce"',
-              '"Lecce" Serie A calcio mercato'
+              '"Lecce" Serie A mercato calcio'
           ]
 
-          excluded_sources = (
-              "instagram",
-              "facebook",
-              "tiktok",
-              "youtube",
-              "pianeta lecce",
-              "pianetalecce"
+          EXCLUDED = (
+              "instagram", "facebook", "tiktok",
+              "youtube", "pianetalecce"
           )
 
-          # Parole che indicano che il titolo parla del club.
-          club_context = re.compile(
-              r"\b("
-              r"us lecce|lecce calcio|unione sportiva lecce|"
-              r"lecce|giallorossi|giallorosso|"
-              r"salentini|salentino"
-              r")\b",
+          FOOTBALL_WORDS = re.compile(
+              r"\b(calcio|serie a|serie b|campionato|"
+              r"giallorossi|giallorosso|squadra|"
+              r"allenatore|panchina|mercato|"
+              r"trasferimento|giocatore|partita|"
+              r"gol|infortunio|società|club|"
+              r" Lecce)\b",
               re.IGNORECASE
           )
+
+          class TextExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.parts = []
+
+              def handle_data(self, data):
+                  self.parts.append(data)
+
+              def get_text(self):
+                  return " ".join(self.parts)
+
+          def clean_text(value):
+              parser = TextExtractor()
+              try:
+                  parser.feed(value or "")
+                  value = parser.get_text()
+              except Exception:
+                  pass
+
+              value = html.unescape(value)
+              value = re.sub(r"https?://\S+", "", value)
+              value = re.sub(r"\s+", " ", value)
+              return value.strip()
+
+          def clean_title(value):
+              value = clean_text(value)
+              value = re.sub(
+                  r"\s+[-|–]\s+[^-|–]+$",
+                  "",
+                  value
+              )
+              return value.strip(" -|–")
+
+          def make_summary(description, title):
+              text = clean_text(description)
+
+              if not text:
+                  return (
+                      "La fonte segnala questa notizia sul Lecce. "
+                      "Apri l'articolo originale per leggere "
+                      "tutti i dettagli."
+                  )
+
+              sentences = re.split(
+                  r"(?<=[.!?])\s+",
+                  text
+              )
+
+              sentences = [
+                  s.strip() for s in sentences
+                  if len(s.strip()) > 25
+              ]
+
+              summary = " ".join(sentences[:3])
+
+              if not summary:
+                  summary = text
+
+              if len(summary) > 550:
+                  summary = summary[:547].rsplit(" ", 1)[0] + "..."
+
+              return summary
 
           news = []
           seen = set()
 
-          for query in queries:
+          for query in QUERIES:
               url = (
                   "https://news.google.com/rss/search?q="
                   + quote(query)
@@ -77,21 +137,20 @@ jobs:
               )
 
               try:
-                  with urllib.request.urlopen(request, timeout=30) as response:
+                  with urllib.request.urlopen(
+                      request, timeout=30
+                  ) as response:
                       root = ET.fromstring(response.read())
               except Exception as error:
                   print("Errore feed:", error)
                   continue
 
               for item in root.findall("./channel/item"):
-                  title = html.unescape(
-                      (item.findtext("title") or "").strip()
-                  )
+                  raw_title = item.findtext("title") or ""
+                  title = clean_title(raw_title)
                   link = (item.findtext("link") or "").strip()
-                  description = html.unescape(
-                      (item.findtext("description") or "").strip()
-                  )
-                  pub_date = (item.findtext("pubDate") or "").strip()
+                  description = item.findtext("description") or ""
+                  pub_date = item.findtext("pubDate") or ""
 
                   source_node = item.find("source")
                   source = (
@@ -103,41 +162,55 @@ jobs:
                   if not title or not link:
                       continue
 
-                  # Esclude social e fonti non desiderate.
-                  source_lower = source.casefold()
-                  if any(word in source_lower for word in excluded_sources):
+                  if not link.startswith("https://"):
                       continue
 
-                  # Il titolo deve identificare chiaramente il Lecce.
-                  if not club_context.search(title):
+                  if any(
+                      word in source.casefold()
+                      for word in EXCLUDED
+                  ):
                       continue
 
-                  # Evita risultati generici sul Salento o sulla città.
-                  if re.search(
-                      r"\b(salento|salentini|salentino)\b",
-                      title,
-                      re.IGNORECASE
-                  ) and not re.search(
-                      r"\b(lecce|giallorossi|giallorosso)\b",
+                  # Il titolo deve citare il Lecce.
+                  if not re.search(
+                      r"\blecce\b",
                       title,
                       re.IGNORECASE
                   ):
                       continue
 
-                  # Evita duplicati.
-                  if link in seen:
+                  # Evita titoli senza contesto calcistico.
+                  if not FOOTBALL_WORDS.search(title):
                       continue
 
-                  seen.add(link)
+                  key = re.sub(
+                      r"[^a-z0-9]",
+                      "",
+                      title.casefold()
+                  )
+
+                  if key in seen:
+                      continue
+
+                  seen.add(key)
 
                   try:
-                      date = parsedate_to_datetime(pub_date).isoformat()
+                      date = parsedate_to_datetime(
+                          pub_date
+                      ).isoformat()
                   except Exception:
-                      date = pub_date
+                      date = datetime.now(
+                          timezone.utc
+                      ).isoformat()
+
+                  summary = make_summary(
+                      description,
+                      title
+                  )
 
                   news.append({
                       "title": title,
-                      "description": description[:700],
+                      "description": summary,
                       "source": source,
                       "link": link,
                       "date": date,
@@ -150,18 +223,25 @@ jobs:
           )
 
           output = {
-              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "updatedAt": datetime.now(
+                  timezone.utc
+              ).isoformat(),
               "news": news[:30]
           }
 
           Path("data").mkdir(exist_ok=True)
 
           Path("data/news-drafts.json").write_text(
-              json.dumps(output, ensure_ascii=False, indent=2),
+              json.dumps(
+                  output,
+                  ensure_ascii=False,
+                  indent=2
+              ),
               encoding="utf-8"
           )
 
-          print("Notizie dedicate al Lecce:", len(output["news"]))
+          print("Notizie selezionate:", len(news))
+          print("Notizie salvate:", len(output["news"]))
           PY
 
       - name: Salva le notizie
