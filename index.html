@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="it">
 <head>
@@ -9,78 +10,280 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="topline">IL PORTALE DEI TIFOSI GIALLOROSSI <span id="today"></span></div>
+
+  <div class="topline">
+    IL PORTALE DEI TIFOSI GIALLOROSSI
+    <span id="today"></span>
+  </div>
+
   <header class="site-header">
     <a class="brand" href="#" aria-label="Lecce News home">
       <span class="crest">USL</span>
       <span><b>LECCE</b><small>NEWS</small></span>
     </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Apri menu" aria-expanded="false">☰</button>
+
+    <button class="menu-toggle" id="menuToggle"
+      aria-label="Apri menu" aria-expanded="false">☰</button>
+
     <nav id="mainNav">
-      <a href="#ultime">ULTIME</a><a href="#squadra">SQUADRA</a><a href="#partite">PARTITE</a>
-      <a href="#mercato">MERCATO</a><a href="#video">VIDEO</a>
+      <a href="#ultime">ULTIME</a>
+      <a href="#squadra">SQUADRA</a>
+      <a href="#partite">PARTITE</a>
+      <a href="#mercato">MERCATO</a>
+      <a href="#video">VIDEO</a>
     </nav>
+
     <span class="live-dot">● AGGIORNAMENTI</span>
   </header>
 
   <main>
+
+    <!-- COPERTINA -->
     <section class="hero" id="ultime">
       <div class="hero-copy">
         <p class="eyebrow">IL MONDO GIALLOROSSO</p>
         <h1>La passione<br>non si ferma.</h1>
         <p>Notizie, partite e tutto quello che succede intorno all'US Lecce.</p>
-        <a class="cta" href="#newsGrid">SCOPRI LE NOTIZIE <span>→</span></a>
+        <a class="cta" href="#newsGrid">
+          SCOPRI LE NOTIZIE <span>→</span>
+        </a>
       </div>
-      <div class="hero-art" role="img" aria-label="Grafica giallorossa dedicata al Lecce">
-        <div class="hero-ring"></div><div class="hero-mark">LECCE</div><div class="hero-year">GIALLOROSSI</div>
+
+      <div class="hero-art">
+        <img
+          src="assets/Stadio_Via_del_mare_Lecce-Salernitana_3_settembre_2023.jpg"
+          alt="Stadio Via del Mare di Lecce">
       </div>
     </section>
 
-    <section class="ticker" aria-label="Avviso">
-      <strong>LECCE NEWS</strong><span>Le notizie vengono pubblicate solo dopo verifica. Le indiscrezioni sono indicate chiaramente.</span>
+    <section class="ticker">
+      <strong>LECCE NEWS</strong>
+      <span>
+        Le notizie vengono pubblicate solo dopo verifica.
+        Le indiscrezioni sono indicate chiaramente.
+      </span>
     </section>
 
+    <!-- ULTIME NOTIZIE -->
     <section class="section-block" id="newsGrid">
-      <div class="section-heading"><div><p class="eyebrow">SEMPRE AGGIORNATO</p><h2>Ultime notizie</h2></div><span class="section-note" id="updatedAt">Demo iniziale</span></div>
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SEMPRE AGGIORNATO</p>
+          <h2>Ultime notizie</h2>
+        </div>
+        <span class="section-note" id="updatedAt">25 dicembre 2026</span>
+      </div>
+
       <div class="news-layout">
+
         <article class="feature-card">
-          <div class="feature-image"><span>LN</span><small>IN PRIMO PIANO</small></div>
-          <div class="card-content"><span class="category">SPECIALE LECCE</span><h3>Qui troverai le notizie più importanti in evidenza</h3><p>Gli articoli verificati verranno presentati in modo chiaro, con un breve riassunto e l'indicazione della fonte.</p><span class="muted">Contenuto dimostrativo</span></div>
+          <div class="feature-image">
+            <img src="assets/1798200272395.jpg"
+                 alt="Fotografia principale delle notizie del Lecce">
+            <small>IN PRIMO PIANO</small>
+          </div>
+
+          <div class="card-content">
+            <span class="category">PANCHINA LECCE</span>
+            <h3>Bonucci e la panchina giallorossa</h3>
+            <p>
+              Il Lecce sta valutando il nuovo allenatore.
+              La situazione resta in evoluzione e non ci sono
+              ancora annunci ufficiali.
+            </p>
+            <span class="muted">Notizia da verificare · 25 dicembre 2026</span>
+          </div>
         </article>
+
         <div class="news-list" id="newsList">
-          <article class="mini-news"><span class="number">01</span><div><span class="category">CALCIOMERCATO</span><h3>Trattative e indiscrezioni</h3><p>Le voci saranno separate dalle notizie ufficiali.</p></div></article>
-          <article class="mini-news"><span class="number">02</span><div><span class="category">SQUADRA</span><h3>Allenamenti e aggiornamenti</h3><p>Novità sulla preparazione e sui giocatori.</p></div></article>
-          <article class="mini-news"><span class="number">03</span><div><span class="category">PARTITE</span><h3>Verso la prossima gara</h3><p>Informazioni e analisi prima del fischio d'inizio.</p></div></article>
+
+          <article class="mini-news">
+            <img src="assets/1798200275340.jpg"
+                 alt="Fotografia della notizia sul mercato">
+            <div>
+              <span class="category">CALCIOMERCATO</span>
+              <h3>Ramadani, ipotesi ritorno</h3>
+              <p>
+                Si parla di un possibile ritorno del centrocampista.
+                Servono ancora accordi tra le parti.
+              </p>
+              <span class="muted">Indiscrezione · 24 dicembre</span>
+            </div>
+          </article>
+
+          <article class="mini-news">
+            <img src="assets/1798200287464.jpg"
+                 alt="Fotografia dedicata alla squadra">
+            <div>
+              <span class="category">SQUADRA</span>
+              <h3>La preparazione giallorossa</h3>
+              <p>
+                Attenzione alla ripresa degli allenamenti
+                e alle novità sulla squadra.
+              </p>
+              <span class="muted">Aggiornamento · 24 dicembre</span>
+            </div>
+          </article>
+
         </div>
       </div>
     </section>
 
+    <!-- PARTITE -->
     <section class="score-section" id="partite">
-      <div class="section-heading light"><div><p class="eyebrow">SERIE A</p><h2>Partite & risultati</h2></div><span class="section-note">Dati da collegare a una fonte sportiva</span></div>
+      <div class="section-heading light">
+        <div>
+          <p class="eyebrow">SERIE A</p>
+          <h2>Partite & risultati</h2>
+        </div>
+        <span class="section-note">Dati da collegare a una fonte sportiva</span>
+      </div>
+
       <div class="match-card">
-        <div class="match-label">ULTIMA PARTITA · DATI NON ANCORA COLLEGATI</div>
-        <div class="teams"><div class="team"><span class="team-badge">USL</span><b>LECCE</b></div><div class="score">— <small>VS</small> —</div><div class="team"><span class="team-badge opponent">?</span><b>AVVERSARIO</b></div></div>
-        <p class="match-foot">Il risultato comparirà qui quando sarà disponibile una fonte verificata.</p>
+        <div class="match-label">
+          ULTIMA PARTITA · DATI NON ANCORA COLLEGATI
+        </div>
+
+        <div class="teams">
+          <div class="team">
+            <span class="team-badge">USL</span>
+            <b>LECCE</b>
+          </div>
+
+          <div class="score">— <small>VS</small> —</div>
+
+          <div class="team">
+            <span class="team-badge opponent">?</span>
+            <b>AVVERSARIO</b>
+          </div>
+        </div>
+
+        <p class="match-foot">
+          Il risultato comparirà qui quando sarà disponibile
+          una fonte verificata.
+        </p>
       </div>
     </section>
 
+    <!-- SQUADRA -->
     <section class="section-block two-col" id="squadra">
-      <div><p class="eyebrow">LA SQUADRA</p><h2>Formazioni e protagonisti</h2><p class="intro">Formazioni ufficiali solo dopo la pubblicazione del club. Le probabili formazioni saranno sempre indicate come previsioni.</p><div class="placeholder-panel"><span class="big-icon">⚽</span><b>Formazione della prossima partita</b><small>In attesa di dati verificati</small></div></div>
-      <div id="mercato"><p class="eyebrow">CALCIOMERCATO</p><h2>Dentro il mercato</h2><p class="intro">Trattative, arrivi, partenze e indiscrezioni, con uno stato chiaro per ogni notizia.</p><div class="market-row"><span class="status rumor">INDISCREZIONE</span><div><b>Le voci di mercato</b><small>Qui saranno riepilogate senza presentarle come ufficialità.</small></div></div><div class="market-row"><span class="status official">UFFICIALE</span><div><b>Comunicati del club</b><small>Qui saranno riportati gli annunci confermati.</small></div></div></div>
+
+      <div>
+        <p class="eyebrow">LA SQUADRA</p>
+        <h2>Formazioni e protagonisti</h2>
+        <p class="intro">
+          Formazioni ufficiali solo dopo la pubblicazione del club.
+          Le probabili formazioni saranno sempre indicate come previsioni.
+        </p>
+
+        <div class="placeholder-panel">
+          <span class="big-icon">⚽</span>
+          <b>Formazione della prossima partita</b>
+          <small>In attesa di dati verificati</small>
+        </div>
+      </div>
+
+      <!-- CALCIOMERCATO -->
+      <div id="mercato">
+        <p class="eyebrow">CALCIOMERCATO</p>
+        <h2>Dentro il mercato</h2>
+        <p class="intro">
+          Trattative, arrivi, partenze e indiscrezioni,
+          con uno stato chiaro per ogni notizia.
+        </p>
+
+        <div class="market-row">
+          <span class="status rumor">INDISCREZIONE</span>
+          <div>
+            <b>Le voci di mercato</b>
+            <small>Le indiscrezioni non sono ufficialità.</small>
+          </div>
+        </div>
+
+        <div class="market-row">
+          <span class="status official">UFFICIALE</span>
+          <div>
+            <b>Comunicati del club</b>
+            <small>Gli annunci confermati dalla società.</small>
+          </div>
+        </div>
+      </div>
+
     </section>
 
+    <!-- ANALISI -->
     <section class="prediction">
-      <div><p class="eyebrow">ANALISI AUTOMATICA</p><h2>Il pronostico AI</h2><p>Un'analisi pre-partita basata su forma, risultati e dati disponibili. Non è una certezza e non è un consiglio per scommettere.</p></div>
-      <div class="prediction-box"><span>PROSSIMA PARTITA</span><b>Pronostico non disponibile</b><small>Si attiverà quando sarà collegata una fonte dati e un servizio AI.</small></div>
+      <div>
+        <p class="eyebrow">ANALISI AUTOMATICA</p>
+        <h2>Analisi AI</h2>
+        <p>
+          Un'analisi pre-partita basata su forma, risultati
+          e dati disponibili. Non è una certezza.
+        </p>
+      </div>
+
+      <div class="prediction-box">
+        <span>PROSSIMA PARTITA</span>
+        <b>Analisi non disponibile</b>
+        <small>
+          Si attiverà quando sarà collegata una fonte dati
+          e un servizio AI.
+        </small>
+      </div>
     </section>
 
+    <!-- VIDEO -->
     <section class="section-block" id="video">
-      <div class="section-heading"><div><p class="eyebrow">DAL CAMPO</p><h2>Video giallorossi</h2></div><span class="section-note">Solo contenuti autorizzati o incorporamenti ufficiali</span></div>
-      <div class="video-grid"><div class="video-placeholder"><span>▶</span><b>Parate e grandi interventi</b><small>Video ufficiali da aggiungere</small></div><div class="video-placeholder"><span>▶</span><b>Highlights delle partite</b><small>Video ufficiali da aggiungere</small></div><div class="video-placeholder"><span>▶</span><b>Interviste e conferenze</b><small>Video ufficiali da aggiungere</small></div></div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DAL CAMPO</p>
+          <h2>Video giallorossi</h2>
+        </div>
+        <span class="section-note">
+          Solo contenuti autorizzati o incorporamenti ufficiali
+        </span>
+      </div>
+
+      <div class="video-grid">
+        <div class="video-placeholder">
+          <span>▶</span>
+          <b>Parate e grandi interventi</b>
+          <small>Video ufficiali da aggiungere</small>
+        </div>
+
+        <div class="video-placeholder">
+          <span>▶</span>
+          <b>Highlights delle partite</b>
+          <small>Video ufficiali da aggiungere</small>
+        </div>
+
+        <div class="video-placeholder">
+          <span>▶</span>
+          <b>Interviste e conferenze</b>
+          <small>Video ufficiali da aggiungere</small>
+        </div>
+      </div>
     </section>
+
   </main>
 
-  <footer><div class="brand footer-brand"><span class="crest">USL</span><span><b>LECCE</b><small>NEWS</small></span></div><p>Portale indipendente dedicato ai tifosi dell'US Lecce. Non è un sito ufficiale del club.</p><small>© <span id="year"></span> LECCE NEWS · Progetto indipendente</small></footer>
+  <footer>
+    <div class="brand footer-brand">
+      <span class="crest">USL</span>
+      <span><b>LECCE</b><small>NEWS</small></span>
+    </div>
+
+    <p>
+      Portale indipendente dedicato ai tifosi dell'US Lecce.
+      Non è un sito ufficiale del club.
+    </p>
+
+    <small>
+      © <span id="year"></span> LECCE NEWS · Progetto indipendente
+    </small>
+  </footer>
+
   <script src="script.js"></script>
 </body>
 </html>
