@@ -1,0 +1,19 @@
+
+name: Lecce News AI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepara-ricerca:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Avvio Lecce News AI
+        run: |
+          echo "LECCE NEWS AI avviata"
+          echo "Preparazione ricerca notizie US Lecce"
+          echo "Sistema pronto per il collegamento AI"
