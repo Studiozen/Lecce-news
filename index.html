@@ -40,10 +40,8 @@
 
     <!-- COPERTINA -->
     <section class="hero" id="ultime">
-
       <div class="hero-copy">
         <p class="eyebrow">IL MONDO GIALLOROSSO</p>
-
         <h1>La passione<br>non si ferma.</h1>
 
         <p>
@@ -61,7 +59,6 @@
           src="assets/Stadio_Via_del_mare_Lecce-Salernitana_3_settembre_2023.jpg"
           alt="Stadio Via del Mare di Lecce">
       </div>
-
     </section>
 
     <!-- TICKER -->
@@ -88,45 +85,57 @@
       </div>
 
       <div class="news-layout">
-
         <div id="featuredNews">
           <p>Caricamento della notizia principale...</p>
         </div>
 
         <div class="news-list" id="newsList"></div>
-
       </div>
 
     </section>
-<!-- PARTITE -->
-<section class="score-section" id="partite">
 
-  <div class="section-heading light">
-    <div>
-      <p class="eyebrow">SERIE A</p>
-      <h2>Partite & risultati</h2>
-    </div>
-    <span class="section-note" id="matchUpdated">
-      Caricamento calendario...
-    </span>
-  </div>
+    <!-- PARTITE E RISULTATI AUTOMATICI -->
+    <section class="score-section" id="partite">
 
-  <div class="match-card">
-    <div class="match-label">PROSSIMA PARTITA</div>
-    <div id="nextMatch">
-      Caricamento partita...
-    </div>
-  </div>
+      <div class="section-heading light">
+        <div>
+          <p class="eyebrow">SERIE A</p>
+          <h2>Partite & risultati</h2>
+        </div>
 
-  <div id="matchList"></div>
+        <span class="section-note" id="matchUpdated">
+          Caricamento calendario...
+        </span>
+      </div>
 
-</section>
-    
-   <!-- SQUADRA -->
+      <div class="match-card">
+        <div class="match-label">PROSSIMA PARTITA DEL LECCE</div>
+
+        <div id="nextMatch">
+          Caricamento partita...
+        </div>
+      </div>
+
+      <div class="match-history">
+        <h3>Prossime giornate</h3>
+        <div id="matchList">
+          Caricamento calendario...
+        </div>
+      </div>
+
+      <div class="match-history">
+        <h3>Ultimi risultati</h3>
+        <div id="resultsList">
+          Caricamento risultati...
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SQUADRA -->
     <section class="section-block two-col" id="squadra">
 
       <div>
-
         <p class="eyebrow">LA SQUADRA</p>
         <h2>Formazioni e protagonisti</h2>
 
@@ -140,12 +149,10 @@
           <b>Prima squadra</b>
           <small>Sezione in aggiornamento</small>
         </div>
-
       </div>
 
       <!-- CALCIOMERCATO -->
       <div id="mercato">
-
         <p class="eyebrow">CALCIOMERCATO</p>
         <h2>Dentro il mercato</h2>
 
@@ -169,14 +176,12 @@
             <small>Annunci confermati dalla società.</small>
           </div>
         </div>
-
       </div>
 
     </section>
 
     <!-- ANALISI -->
     <section class="prediction">
-
       <div>
         <p class="eyebrow">ANALISI AUTOMATICA</p>
         <h2>Analisi della partita</h2>
@@ -194,7 +199,6 @@
           Dati statistici non ancora collegati.
         </small>
       </div>
-
     </section>
 
     <!-- VIDEO -->
@@ -256,12 +260,11 @@
 
   </footer>
 
-  <!-- JAVASCRIPT -->
+  <!-- JAVASCRIPT GENERALE -->
   <script src="script.js"></script>
 
   <!-- NOTIZIE AUTOMATICHE -->
   <script>
-
   (async function () {
 
     const featured = document.getElementById("featuredNews");
@@ -275,21 +278,16 @@
     }
 
     function createNews(item, index) {
-
       const article = document.createElement("article");
 
       article.className =
         index === 0 ? "feature-card" : "mini-news";
 
       if (item.image) {
-
         const img = document.createElement("img");
-
         img.src = item.image;
         img.alt = "Immagine della notizia";
-
         article.appendChild(img);
-
       }
 
       const content = document.createElement("div");
@@ -305,7 +303,6 @@
       link.textContent = item.title || "Notizia sul Lecce";
 
       try {
-
         const url = new URL(item.link);
 
         if (url.protocol === "https:") {
@@ -313,35 +310,25 @@
           link.target = "_blank";
           link.rel = "noopener noreferrer";
         }
-
       } catch (error) {}
 
       title.appendChild(link);
 
       const description = document.createElement("p");
-
-      description.textContent =
-        cleanText(item.description);
+      description.textContent = cleanText(item.description);
 
       const info = document.createElement("span");
-
       info.className = "muted";
-
       info.textContent =
-        (item.source || "Fonte") +
-        " · " +
-        (item.date || "");
+        (item.source || "Fonte") + " · " + (item.date || "");
 
       content.append(category, title, description, info);
-
       article.appendChild(content);
 
       return article;
-
     }
 
     try {
-
       const response = await fetch(
         "data/news-drafts.json?t=" + Date.now()
       );
@@ -354,44 +341,32 @@
 
       const news = (data.news || [])
         .filter(item => {
-
           const text = cleanText(
-            (item.title || "") +
-            " " +
-            (item.description || "")
+            (item.title || "") + " " + (item.description || "")
           ).toLowerCase();
 
-          const source =
-            (item.source || "").toLowerCase();
+          const source = (item.source || "").toLowerCase();
 
           return (
             /\blecce\b|\bgiallorossi\b|\bsalento\b/.test(text) &&
             source !== "instagram" &&
             source !== "facebook"
           );
-
         })
-        .sort((a, b) =>
-          new Date(b.date) - new Date(a.date)
-        );
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
 
       featured.innerHTML = "";
       list.innerHTML = "";
 
       if (news.length === 0) {
-
         featured.textContent =
           "Nessuna notizia pertinente disponibile al momento.";
 
-        updatedAt.textContent =
-          "In attesa di aggiornamenti";
-
+        updatedAt.textContent = "In attesa di aggiornamenti";
         return;
-
       }
 
       news.forEach((item, index) => {
-
         const card = createNews(item, index);
 
         if (index === 0) {
@@ -399,7 +374,6 @@
         } else {
           list.appendChild(card);
         }
-
       });
 
       updatedAt.textContent =
@@ -407,85 +381,152 @@
         new Date(data.updatedAt).toLocaleString("it-IT");
 
     } catch (error) {
-
       featured.textContent =
         "Non è stato possibile caricare le notizie.";
 
-      updatedAt.textContent =
-        "Errore di aggiornamento";
-
+      updatedAt.textContent = "Errore di aggiornamento";
       console.error(error);
-
     }
 
   })();
-
   </script>
 
-</body>
-<script>
-(async function () {
-  const next = document.getElementById("nextMatch");
-  const list = document.getElementById("matchList");
-  const updated = document.getElementById("matchUpdated");
+  <!-- CALENDARIO E RISULTATI AUTOMATICI -->
+  <script>
+  (async function () {
 
-  function formatDate(date) {
-    return new Date(date + "T12:00:00")
-      .toLocaleDateString("it-IT", {
+    const next = document.getElementById("nextMatch");
+    const list = document.getElementById("matchList");
+    const results = document.getElementById("resultsList");
+    const updated = document.getElementById("matchUpdated");
+
+    function formatDate(date) {
+      if (!date) return "Data non disponibile";
+
+      const parsed = new Date(date + "T12:00:00");
+
+      return parsed.toLocaleDateString("it-IT", {
         weekday: "long",
         day: "numeric",
         month: "long"
       });
-  }
-
-  try {
-    const response = await fetch(
-      "data/lecce-matches.json?t=" + Date.now()
-    );
-
-    if (!response.ok) throw new Error("Calendario non disponibile");
-
-    const data = await response.json();
-    const match = data.nextMatch;
-
-    if (!match) {
-      next.textContent = "Prossima partita non disponibile.";
-    } else {
-      next.innerHTML = `
-        <div class="teams">
-          <div class="team">
-            <span class="team-badge">USL</span>
-            <b>${match.home === "US Lecce" ? "LECCE" : match.home}</b>
-          </div>
-          <div class="score">VS</div>
-          <div class="team">
-            <span class="team-badge opponent">⚽</span>
-            <b>${match.away === "US Lecce" ? "LECCE" : match.away}</b>
-          </div>
-        </div>
-        <p class="match-foot">
-          ${formatDate(match.date)}
-          ${match.time ? " · " + match.time : ""}
-        </p>
-      `;
     }
 
-    list.innerHTML = "<h3>Prossime giornate</h3>";
+    function teamName(name) {
+      return name === "US Lecce" ? "LECCE" : name;
+    }
 
-    data.upcoming.forEach(match => {
+    function createMatchRow(match, showScore) {
       const row = document.createElement("p");
       row.className = "match-foot";
-      row.textContent =
-        `${formatDate(match.date)} · ${match.home} - ${match.away}`;
-      list.appendChild(row);
-    });
 
-    updated.textContent = "Calendario aggiornato";
+      let text =
+        formatDate(match.date) +
+        " · " +
+        teamName(match.home) +
+        " - " +
+        teamName(match.away);
 
-  } catch (error) {
-    next.textContent = "Calendario temporaneamente non disponibile.";
-    updated.textContent = "Errore di caricamento";
-    console.error(error);
-  }
-})();
-</script>
+      if (showScore && match.score && match.score.length === 2) {
+        text += " · " + match.score[0] + " - " + match.score[1];
+      }
+
+      row.textContent = text;
+      return row;
+    }
+
+    try {
+      const response = await fetch(
+        "data/lecce-matches.json?t=" + Date.now()
+      );
+
+      if (!response.ok) {
+        throw new Error("Calendario non disponibile");
+      }
+
+      const data = await response.json();
+      const match = data.nextMatch;
+
+      if (!match) {
+        next.textContent = "Prossima partita non disponibile.";
+      } else {
+        const teams = document.createElement("div");
+        teams.className = "teams";
+
+        const home = document.createElement("div");
+        home.className = "team";
+
+        const homeBadge = document.createElement("span");
+        homeBadge.className = "team-badge";
+        homeBadge.textContent =
+          match.home === "US Lecce" ? "USL" : "⚽";
+
+        const homeName = document.createElement("b");
+        homeName.textContent = teamName(match.home);
+
+        home.append(homeBadge, homeName);
+
+        const versus = document.createElement("div");
+        versus.className = "score";
+        versus.textContent = "VS";
+
+        const away = document.createElement("div");
+        away.className = "team";
+
+        const awayBadge = document.createElement("span");
+        awayBadge.className = "team-badge opponent";
+        awayBadge.textContent =
+          match.away === "US Lecce" ? "USL" : "⚽";
+
+        const awayName = document.createElement("b");
+        awayName.textContent = teamName(match.away);
+
+        away.append(awayBadge, awayName);
+
+        teams.append(home, versus, away);
+
+        const details = document.createElement("p");
+        details.className = "match-foot";
+        details.textContent =
+          formatDate(match.date) +
+          (match.time ? " · " + match.time : "");
+
+        next.replaceChildren(teams, details);
+      }
+
+      list.replaceChildren();
+
+      (data.upcoming || []).forEach(match => {
+        list.appendChild(createMatchRow(match, false));
+      });
+
+      results.replaceChildren();
+
+      (data.recentResults || []).forEach(match => {
+        results.appendChild(createMatchRow(match, true));
+      });
+
+      if (!(data.recentResults || []).length) {
+        results.textContent = "Risultati non ancora disponibili.";
+      }
+
+      updated.textContent =
+        "Calendario aggiornato: " +
+        new Date(data.updatedAt).toLocaleDateString("it-IT");
+
+    } catch (error) {
+      next.textContent =
+        "Calendario temporaneamente non disponibile.";
+
+      list.textContent = "Impossibile caricare le prossime partite.";
+      results.textContent = "Impossibile caricare i risultati.";
+      updated.textContent = "Errore di caricamento";
+
+      console.error(error);
+    }
+
+  })();
+  </script>
+
+</body>
+</html>
