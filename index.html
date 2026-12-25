@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="utf-8">
@@ -8,6 +8,7 @@
   <title>LECCE NEWS | Tutto il mondo giallorosso</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <div class="topline">
@@ -71,25 +72,324 @@
           <p class="eyebrow">SEMPRE AGGIORNATO</p>
           <h2>Ultime notizie</h2>
         </div>
-        <span class="section-note" id="updatedAt">25 dicembre 2026</span>
+        <span class="section-note" id="updatedAt">
+          Notizie dal pannello
+        </span>
       </div>
 
       <div class="news-layout">
 
-        <article class="feature-card">
-          <div class="feature-image">
-            <img src="assets/1798200272395.jpg"
-                 alt="Fotografia principale delle notizie del Lecce">
-            <small>IN PRIMO PIANO</small>
+        <!-- NOTIZIA PRINCIPALE -->
+        <div id="featuredNews">
+          <article class="feature-card">
+            <div class="card-content">
+              <span class="category">LECCE NEWS</span>
+              <h3>Benvenuto su Lecce News</h3>
+              <p>Le notizie pubblicate dal pannello amministratore appariranno qui.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- ALTRE NOTIZIE -->
+        <div class="news-list" id="newsList"></div>
+
+      </div>
+    </section>
+
+    <!-- PARTITE -->
+    <section class="score-section" id="partite">
+
+      <div class="section-heading light">
+        <div>
+          <p class="eyebrow">SERIE A</p>
+          <h2>Partite & risultati</h2>
+        </div>
+        <span class="section-note">Dati da collegare a una fonte sportiva</span>
+      </div>
+
+      <div class="match-card">
+        <div class="match-label">
+          ULTIMA PARTITA · DATI NON ANCORA COLLEGATI
+        </div>
+
+        <div class="teams">
+          <div class="team">
+            <span class="team-badge">USL</span>
+            <b>LECCE</b>
           </div>
 
-          <div class="card-content">
-            <span class="category">PANCHINA LECCE</span>
-            <h3>Bonucci e la panchina giallorossa</h3>
-            <p>
-              Il Lecce sta valutando il nuovo allenatore.
-              La situazione resta in evoluzione e non ci sono
-              ancora annunci ufficiali.
-            </p>
-            <span class="muted">Notizia da verificare · 25 dicembre 2026</span>
+          <div class="score">— <small>VS</small> —</div>
+
+          <div class="team">
+            <span class="team-badge opponent">?</span>
+            <b>AVVERSARIO</b>
           </div>
+        </div>
+
+        <p class="match-foot">
+          Il risultato comparirà qui quando sarà disponibile
+          una fonte verificata.
+        </p>
+      </div>
+    </section>
+
+    <!-- SQUADRA E MERCATO -->
+    <section class="section-block two-col" id="squadra">
+
+      <div>
+        <p class="eyebrow">LA SQUADRA</p>
+        <h2>Formazioni e protagonisti</h2>
+        <p class="intro">
+          Formazioni ufficiali solo dopo la pubblicazione del club.
+          Le probabili formazioni saranno sempre indicate come previsioni.
+        </p>
+
+        <div class="placeholder-panel">
+          <span class="big-icon">⚽</span>
+          <b>Formazione della prossima partita</b>
+          <small>In attesa di dati verificati</small>
+        </div>
+      </div>
+
+      <div id="mercato">
+        <p class="eyebrow">CALCIOMERCATO</p>
+        <h2>Dentro il mercato</h2>
+        <p class="intro">
+          Trattative, arrivi, partenze e indiscrezioni,
+          con uno stato chiaro per ogni notizia.
+        </p>
+
+        <div class="market-row">
+          <span class="status rumor">INDISCREZIONE</span>
+          <div>
+            <b>Le voci di mercato</b>
+            <small>Le indiscrezioni non sono ufficialità.</small>
+          </div>
+        </div>
+
+        <div class="market-row">
+          <span class="status official">UFFICIALE</span>
+          <div>
+            <b>Comunicati del club</b>
+            <small>Gli annunci confermati dalla società.</small>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ANALISI -->
+    <section class="prediction">
+      <div>
+        <p class="eyebrow">ANALISI AUTOMATICA</p>
+        <h2>Analisi AI</h2>
+        <p>
+          Un'analisi pre-partita basata su forma, risultati
+          e dati disponibili. Non è una certezza.
+        </p>
+      </div>
+
+      <div class="prediction-box">
+        <span>PROSSIMA PARTITA</span>
+        <b>Analisi non disponibile</b>
+        <small>
+          Si attiverà quando sarà collegata una fonte dati
+          e un servizio AI.
+        </small>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="section-block" id="video">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DAL CAMPO</p>
+          <h2>Video giallorossi</h2>
+        </div>
+        <span class="section-note">
+          Solo contenuti autorizzati o incorporamenti ufficiali
+        </span>
+      </div>
+
+      <div class="video-grid">
+
+        <div class="video-placeholder">
+          <span>▶</span>
+          <b>Parate e grandi interventi</b>
+          <small>Video ufficiali da aggiungere</small>
+        </div>
+
+        <div class="video-placeholder">
+          <span>▶</span>
+          <b>Highlights delle partite</b>
+          <small>Video ufficiali da aggiungere</small>
+        </div>
+
+        <div class="video-placeholder">
+          <span>▶</span>
+          <b>Interviste e conferenze</b>
+          <small>Video ufficiali da aggiungere</small>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="brand footer-brand">
+      <span class="crest">USL</span>
+      <span><b>LECCE</b><small>NEWS</small></span>
+    </div>
+
+    <p>
+      Portale indipendente dedicato ai tifosi dell'US Lecce.
+      Non è un sito ufficiale del club.
+    </p>
+
+    <small>
+      © <span id="year"></span> LECCE NEWS · Progetto indipendente
+    </small>
+  </footer>
+
+  <script src="script.js"></script>
+
+  <!-- COLLEGAMENTO AL PANNELLO ADMIN -->
+  <script>
+  (function() {
+
+    const featured = document.getElementById("featuredNews");
+    const list = document.getElementById("newsList");
+    const updatedAt = document.getElementById("updatedAt");
+
+    function createNews(item, index) {
+
+      const article = document.createElement("article");
+
+      article.className = index === 0
+        ? "feature-card"
+        : "mini-news";
+
+      if (item.image) {
+
+        if (index === 0) {
+
+          const imageBox = document.createElement("div");
+          imageBox.className = "feature-image";
+
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.alt = "Fotografia: " + item.title;
+
+          const tag = document.createElement("small");
+          tag.textContent = "IN PRIMO PIANO";
+
+          imageBox.append(img, tag);
+          article.appendChild(imageBox);
+
+        } else {
+
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.alt = "Fotografia: " + item.title;
+
+          article.appendChild(img);
+
+        }
+      }
+
+      const content = document.createElement("div");
+      content.className = "card-content";
+
+      const category = document.createElement("span");
+      category.className = "category";
+      category.textContent = item.category || "ULTIME NOTIZIE";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title || "";
+
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+
+      const date = document.createElement("span");
+      date.className = "muted";
+      date.textContent =
+        (item.source ? item.source + " · " : "") +
+        (item.date || "");
+
+      content.append(category, title, description, date);
+      article.appendChild(content);
+
+      return article;
+    }
+
+    function loadNews() {
+
+      let news = [];
+
+      try {
+        news = JSON.parse(
+          localStorage.getItem("lecceNewsAdmin") || "[]"
+        );
+      } catch (error) {
+        list.textContent = "Errore nel caricamento delle notizie.";
+        return;
+      }
+
+      featured.innerHTML = "";
+      list.innerHTML = "";
+
+      if (!Array.isArray(news) || news.length === 0) {
+
+        featured.innerHTML = `
+          <article class="feature-card">
+            <div class="card-content">
+              <span class="category">LECCE NEWS</span>
+              <h3>Benvenuto su Lecce News</h3>
+              <p>
+                Le notizie pubblicate dal pannello amministratore
+                appariranno qui.
+              </p>
+            </div>
+          </article>
+        `;
+
+        updatedAt.textContent = "In attesa di notizie";
+        return;
+      }
+
+      news.forEach((item, index) => {
+
+        const article = createNews(item, index);
+
+        if (index === 0) {
+          featured.appendChild(article);
+        } else {
+          list.appendChild(article);
+        }
+
+      });
+
+      updatedAt.textContent =
+        news.length + (news.length === 1
+          ? " notizia pubblicata"
+          : " notizie pubblicate");
+
+    }
+
+    loadNews();
+
+    // Aggiorna la homepage se le notizie cambiano in un'altra scheda.
+    window.addEventListener("storage", function(event) {
+      if (event.key === "lecceNewsAdmin") {
+        loadNews();
+      }
+    });
+
+  })();
+  </script>
+
+</body>
+</html>I 
