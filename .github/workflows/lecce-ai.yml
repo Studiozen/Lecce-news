@@ -1,120 +1,615 @@
 
-name: Lecce News AI
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LECCE NEWS | Centro amministrazione</title>
 
-on:
-  workflow_dispatch:
-  schedule:
-    - cron: "0 */6 * * *"
+<style>
+:root {
+  --red:#a90f32;
+  --yellow:#f5c400;
+  --dark:#15161b;
+  --light:#f3f4f6;
+  --white:#fff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:#222;
+}
+header {
+  background:var(--dark);
+  color:white;
+  padding:22px;
+  border-bottom:5px solid var(--yellow);
+}
+.header-inner {
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+header h1 {margin:0;font-size:25px}
+header p {color:#bbb;margin:7px 0 0}
+.container {
+  max-width:1100px;
+  margin:25px auto;
+  padding:15px;
+}
+.panel {
+  background:white;
+  border-radius:13px;
+  padding:22px;
+  margin-bottom:22px;
+  box-shadow:0 3px 15px #0000000c;
+}
+h2 {margin-top:0}
+label {
+  display:block;
+  font-weight:bold;
+  margin:15px 0 7px;
+}
+input,textarea,select {
+  width:100%;
+  padding:13px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  font-size:15px;
+}
+textarea {min-height:110px}
+button {
+  background:var(--red);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:13px 17px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+button.secondary {background:#333}
+button.yellow {background:#d9aa00;color:#171717}
+button.delete {background:#777}
+button:disabled {opacity:.5;cursor:not-allowed}
+.ai-header {
+  background:linear-gradient(120deg,#17191f,#343640);
+  color:white;
+  border-bottom:5px solid var(--yellow);
+  padding:20px;
+  border-radius:10px;
+  margin-bottom:18px;
+}
+.ai-header h2 {margin:0}
+.ai-header p {color:#ddd;margin-bottom:0}
+.status {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  background:#e8f7ed;
+  color:#18753b;
+}
+.ai-controls {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:15px 0;
+}
+.ai-card {
+  border:1px solid #e5e5e5;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:15px;
+  background:white;
+}
+.ai-card img {
+  width:100%;
+  max-height:230px;
+  object-fit:cover;
+  display:block;
+  background:#eee;
+}
+.ai-content {padding:15px}
+.ai-content h3 {margin:9px 0}
+.ai-content p {line-height:1.5}
+.category {
+  color:var(--red);
+  font-size:12px;
+  font-weight:bold;
+}
+.source {
+  color:#777;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.news-item {
+  border:1px solid #ddd;
+  border-radius:9px;
+  padding:14px;
+  margin-top:12px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.news-item img {
+  width:85px;
+  height:75px;
+  object-fit:cover;
+  border-radius:7px;
+}
+.news-item div {flex:1;min-width:0}
+.news-item p {color:#777;font-size:13px}
+.notice {
+  background:#fff5ce;
+  padding:13px;
+  border-radius:8px;
+  line-height:1.5;
+  font-size:13px;
+}
+.preview {
+  width:100%;
+  max-height:250px;
+  object-fit:contain;
+  background:#eee;
+  display:none;
+  margin-top:12px;
+}
+.actions {display:flex;flex-wrap:wrap;gap:7px}
+.actions button {margin:0}
+.empty {
+  padding:20px;
+  background:#f6f6f6;
+  border-radius:8px;
+  color:#666;
+  text-align:center;
+}
+@media(max-width:650px) {
+  .ai-controls {grid-template-columns:1fr}
+  .news-item {align-items:flex-start}
+  .news-item img {width:70px;height:70px}
+}
+</style>
+</head>
 
-permissions:
-  contents: write
+<body>
 
-jobs:
-  ricerca-notizie:
-    runs-on: ubuntu-latest
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>🔴🟡 LECCE NEWS ADMIN</h1>
+      <p>Centro di gestione del portale giallorosso</p>
+    </div>
+    <span class="status">PANNELLO ATTIVO</span>
+  </div>
+</header>
 
-    steps:
-      - name: Scarica repository
-        uses: actions/checkout@v4
+<main class="container">
 
-      - name: Configura Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+  <!-- INTELLIGENZA ARTIFICIALE -->
+  <section class="panel">
 
-      - name: Cerca notizie sul Lecce
-        run: |
-          python - <<'PY'
-          import urllib.request
-          import urllib.parse
-          import xml.etree.ElementTree as ET
-          import json
-          import os
-          import re
-          from html import unescape
-          from datetime import datetime, timezone
+    <div class="ai-header">
+      <h2>🤖 LECCE NEWS AI</h2>
+      <p>Ricerca intelligente delle notizie sull'US Lecce</p>
+    </div>
 
-          query = urllib.parse.quote('"US Lecce" OR "Lecce calcio"')
-          url = (
-              "https://news.google.com/rss/search?q="
-              + query
-              + "&hl=it&gl=IT&ceid=IT:it"
-          )
+    <div class="ai-controls">
+      <div>
+        <b>Ricerca notizie</b>
+        <p class="source">Le bozze vengono raccolte da GitHub Actions.</p>
+      </div>
+      <div>
+        <b>Stato del sistema</b>
+        <p id="aiStatus" class="status">In attesa di caricamento</p>
+      </div>
+    </div>
 
-          request = urllib.request.Request(
-              url,
-              headers={"User-Agent": "Mozilla/5.0"}
-          )
+    <button onclick="loadDrafts()">
+      🔄 AGGIORNA NOTIZIE AI
+    </button>
 
-          with urllib.request.urlopen(request, timeout=30) as response:
-              root = ET.fromstring(response.read())
+    <button class="secondary" onclick="document.getElementById('draftFile').click()">
+      📂 CARICA FILE BOZZE
+    </button>
 
-          news = []
-          seen = set()
+    <input id="draftFile" type="file" accept=".json,application/json" hidden>
 
-          for item in root.findall(".//item"):
-              title = item.findtext("title", "").strip()
-              link = item.findtext("link", "").strip()
-              description = item.findtext("description", "").strip()
-              date = item.findtext("pubDate", "").strip()
+    <p class="notice">
+      Le notizie sono bozze da verificare. Controlla sempre la fonte,
+      il contenuto e i diritti sulle fotografie prima di pubblicarle.
+    </p>
 
-              if not title or not link or link in seen:
-                  continue
+    <h3>📰 Notizie trovate</h3>
+    <div id="aiNews">
+      <div class="empty">
+        Premi AGGIORNA NOTIZIE AI per caricare le bozze.
+      </div>
+    </div>
 
-              if "pianeta lecce" in title.lower():
-                  continue
+  </section>
 
-              seen.add(link)
+  <!-- GESTIONE MANUALE -->
+  <section class="panel">
 
-              clean_description = re.sub(
-                  r"<[^>]+>", " ", unescape(description)
-              )
-              clean_description = " ".join(
-                  clean_description.split()
-              )
+    <h2>📰 Gestione notizie</h2>
 
-              image = ""
+    <label for="title">Titolo della notizia</label>
+    <input id="title" placeholder="Titolo della notizia">
 
-              for child in item:
-                  if child.tag.endswith("}content") or child.tag == "enclosure":
-                      image = child.attrib.get("url", "")
-                      if image:
-                          break
+    <label for="category">Categoria</label>
+    <select id="category">
+      <option>Ultime notizie</option>
+      <option>Calciomercato</option>
+      <option>Squadra</option>
+      <option>Partite</option>
+      <option>Allenamenti</option>
+    </select>
 
-              news.append({
-                  "title": title,
-                  "description": clean_description[:500],
-                  "source": "Google News - fonte originale nel link",
-                  "link": link,
-                  "image": image,
-                  "date": date,
-                  "status": "bozza"
-              })
+    <label for="description">Descrizione</label>
+    <textarea id="description" placeholder="Scrivi la notizia..."></textarea>
 
-          os.makedirs("data", exist_ok=True)
+    <label for="source">Fonte</label>
+    <input id="source" placeholder="Fonte della notizia">
 
-          with open(
-              "data/news-drafts.json", "w", encoding="utf-8"
-          ) as file:
-              json.dump(
-                  {
-                      "updated": datetime.now(timezone.utc).isoformat(),
-                      "news": news
-                  },
-                  file,
-                  ensure_ascii=False,
-                  indent=2
-              )
+    <label for="articleLink">Link originale</label>
+    <input id="articleLink" type="url" placeholder="https://...">
 
-          print("Notizie trovate:", len(news))
-          PY
+    <label for="photo">Fotografia</label>
+    <input id="photo" type="file" accept="image/*">
 
-      - name: Salva le bozze nel repository
-        run: |
-          git config user.name "Lecce News AI"
-          git config user.email "actions@users.noreply.github.com"
-          git add data/news-drafts.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Aggiorna bozze notizie Lecce"
-            git push
-          fi
+    <img id="preview" class="preview" alt="Anteprima fotografia">
+
+    <button onclick="saveNews()">SALVA NOTIZIA</button>
+    <button class="secondary" onclick="resetForm()">NUOVA NOTIZIA</button>
+
+  </section>
+
+  <!-- ARCHIVIO -->
+  <section class="panel">
+    <h2>📋 Notizie inserite</h2>
+    <div id="newsList"></div>
+  </section>
+
+  <!-- ESPORTAZIONE -->
+  <section class="panel">
+    <h2>💾 Esportazione</h2>
+    <button onclick="exportNews()">ESPORTA NOTIZIE JSON</button>
+    <p class="notice">
+      Questo pannello salva le notizie nel browser.
+      Non le pubblica automaticamente sul sito pubblico.
+    </p>
+  </section>
+
+</main>
+
+<script>
+let news = JSON.parse(localStorage.getItem("lecceNewsAdmin") || "[]");
+let selectedImage = "";
+let editingIndex = -1;
+let drafts = [];
+
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Seleziona un'immagine valida.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    selectedImage = reader.result;
+    preview.src = selectedImage;
+    preview.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+function saveNews() {
+  const title = document.getElementById("title").value.trim();
+  const description = document.getElementById("description").value.trim();
+
+  if (!title || !description) {
+    alert("Inserisci titolo e descrizione.");
+    return;
+  }
+
+  const item = {
+    title,
+    category: document.getElementById("category").value,
+    description,
+    source: document.getElementById("source").value.trim(),
+    link: document.getElementById("articleLink").value.trim(),
+    image: selectedImage,
+    date: new Date().toLocaleDateString("it-IT")
+  };
+
+  if (editingIndex >= 0) {
+    if (!selectedImage) item.image = news[editingIndex].image;
+    news[editingIndex] = item;
+  } else {
+    news.unshift(item);
+  }
+
+  persist();
+  resetForm();
+}
+
+function persist() {
+  try {
+    localStorage.setItem("lecceNewsAdmin", JSON.stringify(news));
+    renderNews();
+  } catch (error) {
+    alert("Spazio browser insufficiente. Riduci la dimensione delle immagini.");
+  }
+}
+
+function renderNews() {
+  const list = document.getElementById("newsList");
+  list.innerHTML = "";
+
+  news.forEach((item, index) => {
+    const row = document.createElement("article");
+    row.className = "news-item";
+
+    if (item.image) {
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = "Foto notizia";
+      row.appendChild(img);
+    }
+
+    const content = document.createElement("div");
+    const heading = document.createElement("b");
+    heading.textContent = item.title;
+
+    const details = document.createElement("p");
+    details.textContent = item.category + " · " + item.date;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.textContent = "Modifica";
+    edit.onclick = () => editNews(index);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Elimina";
+    remove.className = "delete";
+    remove.onclick = () => deleteNews(index);
+
+    actions.append(edit, remove);
+    content.append(heading, details, actions);
+    row.appendChild(content);
+    list.appendChild(row);
+  });
+
+  if (!news.length) {
+    list.innerHTML = '<div class="empty">Nessuna notizia inserita.</div>';
+  }
+}
+
+function editNews(index) {
+  const item = news[index];
+  editingIndex = index;
+
+  document.getElementById("title").value = item.title;
+  document.getElementById("category").value = item.category;
+  document.getElementById("description").value = item.description;
+  document.getElementById("source").value = item.source || "";
+  document.getElementById("articleLink").value = item.link || "";
+
+  selectedImage = item.image || "";
+  preview.style.display = selectedImage ? "block" : "none";
+
+  if (selectedImage) preview.src = selectedImage;
+
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function deleteNews(index) {
+  if (!confirm("Eliminare questa notizia?")) return;
+  news.splice(index, 1);
+  persist();
+}
+
+function resetForm() {
+  editingIndex = -1;
+  selectedImage = "";
+
+  document.getElementById("title").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("source").value = "";
+  document.getElementById("articleLink").value = "";
+  document.getElementById("category").selectedIndex = 0;
+
+  photoInput.value = "";
+  preview.src = "";
+  preview.style.display = "none";
+}
+
+function importDraft(index) {
+  const item = drafts[index];
+
+  document.getElementById("title").value = item.title || "";
+  document.getElementById("description").value =
+    item.description || "";
+  document.getElementById("source").value =
+    item.source || "";
+  document.getElementById("articleLink").value =
+    item.link || "";
+
+  const text = (
+    (item.title || "") + " " + (item.description || "")
+  ).toLowerCase();
+
+  let category = "Ultime notizie";
+
+  if (text.includes("mercato") || text.includes("trasferimento")) {
+    category = "Calciomercato";
+  } else if (text.includes("allenamento")) {
+    category = "Allenamenti";
+  } else if (text.includes("partita") || text.includes("gol")) {
+    category = "Partite";
+  } else if (text.includes("squadra") || text.includes("giocatore")) {
+    category = "Squadra";
+  }
+
+  document.getElementById("category").value = category;
+
+  selectedImage = item.image || "";
+  preview.style.display = selectedImage ? "block" : "none";
+
+  if (selectedImage) preview.src = selectedImage;
+
+  window.scrollTo({top:0, behavior:"smooth"});
+
+  alert("Bozza importata. Controlla e premi SALVA NOTIZIA.");
+}
+
+function renderDrafts() {
+  const container = document.getElementById("aiNews");
+  container.innerHTML = "";
+
+  if (!drafts.length) {
+    container.innerHTML =
+      '<div class="empty">Nessuna bozza trovata.</div>';
+    return;
+  }
+
+  drafts.forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = "ai-card";
+
+    if (item.image && /^https?:\/\//i.test(item.image)) {
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.title || "Fotografia della notizia";
+      img.onerror = () => img.remove();
+      card.appendChild(img);
+    }
+
+    const content = document.createElement("div");
+    content.className = "ai-content";
+
+    const category = document.createElement("span");
+    category.className = "category";
+    category.textContent = "BOZZA DA VERIFICARE";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "Senza titolo";
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    const source = document.createElement("p");
+    source.className = "source";
+    source.textContent =
+      (item.source || "Fonte non indicata") +
+      (item.date ? " · " + item.date : "");
+
+    content.append(category, title, description, source);
+
+    if (item.link && /^https?:\/\//i.test(item.link)) {
+      const link = document.createElement("a");
+      link.href = item.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Apri articolo originale";
+      content.appendChild(link);
+    }
+
+    const button = document.createElement("button");
+    button.className = "yellow";
+    button.textContent = "IMPORTA NEL PANNELLO";
+    button.onclick = () => importDraft(index);
+
+    content.appendChild(button);
+    card.appendChild(content);
+    container.appendChild(card);
+  });
+}
+
+async function loadDrafts() {
+  const status = document.getElementById("aiStatus");
+  status.textContent = "Caricamento...";
+
+  try {
+    const response = await fetch(
+      "data/news-drafts.json?t=" + Date.now(),
+      {cache:"no-store"}
+    );
+
+    if (!response.ok) {
+      throw new Error("File bozze non disponibile");
+    }
+
+    const data = await response.json();
+    drafts = Array.isArray(data.news) ? data.news : [];
+
+    renderDrafts();
+    status.textContent = "Bozze caricate: " + drafts.length;
+
+  } catch (error) {
+    status.textContent = "Carica il file JSON";
+    document.getElementById("aiNews").innerHTML =
+      '<div class="empty">' +
+      'Non riesco a leggere il file delle bozze. ' +
+      'Usa CARICA FILE BOZZE e seleziona data/news-drafts.json.' +
+      '</div>';
+  }
+}
+
+document.getElementById("draftFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    drafts = Array.isArray(data.news) ? data.news : [];
+    renderDrafts();
+
+    document.getElementById("aiStatus").textContent =
+      "Bozze caricate: " + drafts.length;
+
+  } catch (error) {
+    alert("Il file JSON non è valido.");
+  }
+});
+
+function exportNews() {
+  const blob = new Blob(
+    [JSON.stringify(news, null, 2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = "lecce-news.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+renderNews();
+</script>
+
+</body>
+</html>
+8
