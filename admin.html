@@ -1,18 +1,18 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LECCE NEWS | Admin</title>
-
+<title>LECCE NEWS | Admin AI</title>
 <style>
 :root {
   --red:#a90f32;
   --yellow:#f5c400;
   --dark:#15161b;
-  --light:#f4f4f6;
+  --light:#f3f4f6;
 }
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 body {
   margin:0;
   font-family:Arial,sans-serif;
@@ -22,81 +22,79 @@ body {
 header {
   background:var(--dark);
   color:white;
-  padding:20px;
+  padding:22px;
   border-bottom:5px solid var(--yellow);
 }
-header h1 { margin:0; font-size:23px; }
-header p { color:#ccc; margin-bottom:0; }
-.container {
-  max-width:950px;
-  margin:25px auto;
-  padding:15px;
-}
+header h1 {margin:0}
+header p {color:#ccc}
+.container {max-width:1000px;margin:25px auto;padding:15px}
 .panel {
   background:white;
   border-radius:12px;
   padding:22px;
-  margin-bottom:20px;
+  margin-bottom:22px;
   box-shadow:0 3px 15px #0000000c;
 }
-h2 { margin-top:0; }
-label {
-  display:block;
-  font-weight:bold;
-  margin:15px 0 7px;
+.ai-banner {
+  background:linear-gradient(120deg,#17191f,#343640);
+  color:white;
+  padding:22px;
+  border-radius:10px;
+  border-bottom:5px solid var(--yellow);
 }
-input, textarea, select {
+.ai-banner h2 {margin:0}
+.ai-banner p {color:#ddd}
+.status {
+  display:inline-block;
+  background:#fff1c2;
+  color:#765900;
+  border-radius:20px;
+  padding:7px 12px;
+  font-size:12px;
+  font-weight:bold;
+}
+button {
+  background:var(--red);
+  color:white;
+  border:0;
+  padding:13px 17px;
+  border-radius:7px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:8px 5px 0 0;
+}
+button.secondary {background:#333}
+button.yellow {background:#d9aa00;color:#171717}
+input,textarea,select {
   width:100%;
   padding:13px;
   border:1px solid #ddd;
   border-radius:7px;
   font-size:15px;
 }
-textarea { min-height:110px; resize:vertical; }
-button {
-  background:var(--red);
-  color:white;
-  border:0;
-  border-radius:7px;
-  padding:13px 18px;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:12px;
+label {display:block;font-weight:bold;margin:15px 0 7px}
+textarea {min-height:110px}
+.ai-card {
+  border:1px solid #ddd;
+  border-radius:10px;
+  margin-top:15px;
+  overflow:hidden;
 }
-button.secondary { background:#333; }
-button.delete { background:#777; }
-.preview {
+.ai-card img {
   width:100%;
-  max-height:300px;
-  object-fit:contain;
-  background:#eee;
-  border-radius:8px;
-  margin-top:12px;
-  display:none;
+  max-height:230px;
+  object-fit:cover;
 }
+.ai-content {padding:15px}
+.ai-content h3 {margin:8px 0}
+.ai-content p {line-height:1.5}
+.source {font-size:13px;color:#777}
 .news-item {
   border:1px solid #ddd;
   border-radius:8px;
-  padding:15px;
+  padding:13px;
   margin-top:12px;
-  display:flex;
-  gap:15px;
-  align-items:center;
 }
-.news-item img {
-  width:95px;
-  height:75px;
-  object-fit:cover;
-  border-radius:6px;
-}
-.news-item div { flex:1; min-width:0; }
-.news-item p { margin:5px 0; color:#777; }
-.actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-}
-.actions button { margin:0; }
 .notice {
   background:#fff5ce;
   padding:13px;
@@ -104,96 +102,122 @@ button.delete { background:#777; }
   font-size:13px;
   line-height:1.5;
 }
-@media(max-width:600px) {
-  .news-item { align-items:flex-start; }
-  .news-item img { width:75px; height:75px; }
+.preview {
+  display:none;
+  width:100%;
+  max-height:250px;
+  object-fit:contain;
 }
+.empty {
+  padding:20px;
+  text-align:center;
+  color:#777;
+  background:#f6f6f6;
+  border-radius:8px;
+}
+a {color:var(--red)}
 </style>
 </head>
-
 <body>
 
 <header>
   <h1>🔴🟡 LECCE NEWS ADMIN</h1>
-  <p>Pannello di gestione del portale giallorosso</p>
+  <p>Centro di gestione del portale giallorosso</p>
 </header>
 
 <main class="container">
 
-  <section class="panel">
-    <h2>📰 Gestione notizie</h2>
+<section class="panel">
+  <div class="ai-banner">
+    <h2>🤖 LECCE NEWS AI</h2>
+    <p>Centro intelligente di informazione giallorossa</p>
+    <span class="status">RICERCA BOZZE</span>
+  </div>
 
-    <label for="title">Titolo della notizia</label>
-    <input id="title" placeholder="Es. Novità sul Lecce">
+  <h2>Ricerca automatica</h2>
+  <p>Carica le notizie raccolte da GitHub Actions.</p>
 
-    <label for="category">Categoria</label>
-    <select id="category">
-      <option>Ultime notizie</option>
-      <option>Calciomercato</option>
-      <option>Squadra</option>
-      <option>Partite</option>
-      <option>Allenamenti</option>
-    </select>
+  <button onclick="loadDrafts()">🔄 AGGIORNA NOTIZIE AI</button>
+  <button class="secondary" onclick="document.getElementById('draftFile').click()">
+    📂 CARICA FILE BOZZE
+  </button>
 
-    <label for="description">Descrizione</label>
-    <textarea id="description"
-      placeholder="Scrivi il testo della notizia..."></textarea>
+  <input id="draftFile" type="file" accept=".json,application/json" hidden>
 
-    <label for="source">Fonte della notizia</label>
-    <input id="source" placeholder="Es. Comunicato ufficiale US Lecce">
+  <p id="aiStatus" class="notice">
+    In attesa del caricamento delle bozze.
+  </p>
 
-    <label for="photo">Fotografia</label>
-    <input id="photo" type="file" accept="image/*">
+  <h3>📰 Notizie trovate</h3>
+  <div id="aiNews">
+    <div class="empty">Nessuna bozza caricata.</div>
+  </div>
+</section>
 
-    <img id="preview" class="preview" alt="Anteprima fotografia">
+<section class="panel">
+  <h2>📰 Gestione notizie</h2>
 
-    <button onclick="saveNews()">SALVA NOTIZIA</button>
-    <button class="secondary" onclick="resetForm()">NUOVA NOTIZIA</button>
-  </section>
+  <label for="title">Titolo</label>
+  <input id="title" placeholder="Titolo della notizia">
 
-  <section class="panel">
-    <h2>📋 Notizie inserite</h2>
-    <div id="newsList"></div>
-  </section>
+  <label for="category">Categoria</label>
+  <select id="category">
+    <option>Ultime notizie</option>
+    <option>Calciomercato</option>
+    <option>Squadra</option>
+    <option>Partite</option>
+    <option>Allenamenti</option>
+  </select>
 
-  <section class="panel">
-    <h2>🖼️ Archivio fotografie</h2>
-    <p>Seleziona le immagini dal tablet per visualizzarne l'anteprima.</p>
-    <input id="galleryFiles" type="file" accept="image/*" multiple>
-    <div id="gallery"></div>
-  </section>
+  <label for="description">Descrizione</label>
+  <textarea id="description" placeholder="Descrizione della notizia"></textarea>
 
-  <section class="panel">
-    <h2>💾 Esportazione</h2>
-    <p>Scarica il file JSON con le notizie salvate in questo browser.</p>
-    <button onclick="exportNews()">ESPORTA NOTIZIE JSON</button>
-    <p class="notice">
-      Le modifiche vengono salvate in questo browser.
-      Per pubblicarle sul sito GitHub Pages bisognerà
-      collegare successivamente il pannello a un sistema
-      sicuro di pubblicazione su GitHub.
-    </p>
-  </section>
+  <label for="source">Fonte</label>
+  <input id="source" placeholder="Fonte della notizia">
+
+  <label for="articleLink">Link originale</label>
+  <input id="articleLink" type="url" placeholder="https://...">
+
+  <label for="photo">Fotografia</label>
+  <input id="photo" type="file" accept="image/*">
+
+  <img id="preview" class="preview" alt="Anteprima">
+
+  <button onclick="saveNews()">SALVA NOTIZIA</button>
+  <button class="secondary" onclick="resetForm()">NUOVA NOTIZIA</button>
+</section>
+
+<section class="panel">
+  <h2>📋 Notizie inserite</h2>
+  <div id="newsList"></div>
+</section>
+
+<section class="panel">
+  <h2>💾 Esportazione</h2>
+  <button onclick="exportNews()">ESPORTA NOTIZIE JSON</button>
+  <p class="notice">
+    Le notizie vengono salvate nel browser. La pubblicazione
+    sul sito pubblico richiede ancora il collegamento a GitHub.
+  </p>
+</section>
 
 </main>
 
 <script>
 let news = JSON.parse(localStorage.getItem("lecceNewsAdmin") || "[]");
+let drafts = [];
 let selectedImage = "";
 let editingIndex = -1;
 
-const photoInput = document.getElementById("photo");
 const preview = document.getElementById("preview");
 
-photoInput.addEventListener("change", () => {
-  const file = photoInput.files[0];
+document.getElementById("photo").addEventListener("change", event => {
+  const file = event.target.files[0];
   if (!file) return;
-
   if (!file.type.startsWith("image/")) {
-    alert("Seleziona un'immagine valida.");
+    alert("Immagine non valida");
     return;
   }
-
   const reader = new FileReader();
   reader.onload = () => {
     selectedImage = reader.result;
@@ -203,20 +227,30 @@ photoInput.addEventListener("change", () => {
   reader.readAsDataURL(file);
 });
 
+function persist() {
+  try {
+    localStorage.setItem("lecceNewsAdmin", JSON.stringify(news));
+    renderNews();
+  } catch(e) {
+    alert("Spazio browser insufficiente. Riduci la dimensione delle immagini.");
+  }
+}
+
 function saveNews() {
   const title = document.getElementById("title").value.trim();
   const description = document.getElementById("description").value.trim();
 
   if (!title || !description) {
-    alert("Inserisci titolo e descrizione.");
+    alert("Inserisci titolo e descrizione");
     return;
   }
 
   const item = {
     title,
-    category: document.getElementById("category").value,
     description,
+    category: document.getElementById("category").value,
     source: document.getElementById("source").value.trim(),
+    link: document.getElementById("articleLink").value.trim(),
     image: selectedImage,
     date: new Date().toLocaleDateString("it-IT")
   };
@@ -232,38 +266,31 @@ function saveNews() {
   resetForm();
 }
 
-function persist() {
-  try {
-    localStorage.setItem("lecceNewsAdmin", JSON.stringify(news));
-    renderNews();
-  } catch (error) {
-    alert("Spazio del browser insufficiente. Prova con immagini più piccole.");
-  }
+function resetForm() {
+  editingIndex = -1;
+  selectedImage = "";
+  ["title","description","source","articleLink"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("category").selectedIndex = 0;
+  document.getElementById("photo").value = "";
+  preview.src = "";
+  preview.style.display = "none";
 }
 
 function renderNews() {
   const list = document.getElementById("newsList");
   list.innerHTML = "";
 
-  news.forEach((item, index) => {
+  news.forEach((item,index) => {
     const row = document.createElement("article");
     row.className = "news-item";
 
-    if (item.image) {
-      const img = document.createElement("img");
-      img.src = item.image;
-      img.alt = "Foto notizia";
-      row.appendChild(img);
-    }
+    const title = document.createElement("b");
+    title.textContent = item.title;
 
-    const content = document.createElement("div");
-    const heading = document.createElement("b");
-    heading.textContent = item.title;
     const details = document.createElement("p");
     details.textContent = item.category + " · " + item.date;
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
 
     const edit = document.createElement("button");
     edit.textContent = "Modifica";
@@ -271,17 +298,20 @@ function renderNews() {
 
     const remove = document.createElement("button");
     remove.textContent = "Elimina";
-    remove.className = "delete";
-    remove.onclick = () => deleteNews(index);
+    remove.className = "secondary";
+    remove.onclick = () => {
+      if (confirm("Eliminare questa notizia?")) {
+        news.splice(index,1);
+        persist();
+      }
+    };
 
-    actions.append(edit, remove);
-    content.append(heading, details, actions);
-    row.appendChild(content);
+    row.append(title,details,edit,remove);
     list.appendChild(row);
   });
 
   if (!news.length) {
-    list.textContent = "Nessuna notizia inserita.";
+    list.innerHTML = '<div class="empty">Nessuna notizia inserita.</div>';
   }
 }
 
@@ -290,57 +320,145 @@ function editNews(index) {
   editingIndex = index;
 
   document.getElementById("title").value = item.title;
-  document.getElementById("category").value = item.category;
   document.getElementById("description").value = item.description;
+  document.getElementById("category").value = item.category;
   document.getElementById("source").value = item.source || "";
+  document.getElementById("articleLink").value = item.link || "";
 
   selectedImage = item.image || "";
+  preview.src = selectedImage;
   preview.style.display = selectedImage ? "block" : "none";
-  if (selectedImage) preview.src = selectedImage;
 
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function deleteNews(index) {
-  if (!confirm("Eliminare questa notizia?")) return;
-  news.splice(index, 1);
-  persist();
-}
+function renderDrafts() {
+  const container = document.getElementById("aiNews");
+  container.innerHTML = "";
 
-function resetForm() {
-  editingIndex = -1;
-  selectedImage = "";
-  document.getElementById("title").value = "";
-  document.getElementById("description").value = "";
-  document.getElementById("source").value = "";
-  document.getElementById("category").selectedIndex = 0;
-  photoInput.value = "";
-  preview.src = "";
-  preview.style.display = "none";
-}
+  if (!drafts.length) {
+    container.innerHTML = '<div class="empty">Nessuna bozza trovata.</div>';
+    return;
+  }
 
-document.getElementById("galleryFiles").addEventListener("change", event => {
-  const gallery = document.getElementById("gallery");
-  gallery.innerHTML = "";
+  drafts.forEach((item,index) => {
+    const card = document.createElement("article");
+    card.className = "ai-card";
 
-  [...event.target.files].forEach(file => {
-    const img = document.createElement("img");
-    img.style.width = "110px";
-    img.style.height = "90px";
-    img.style.objectFit = "cover";
-    img.style.margin = "5px";
-    img.style.borderRadius = "7px";
-    img.alt = file.name;
-    img.src = URL.createObjectURL(file);
-    gallery.appendChild(img);
+    if (item.image && /^https?:\/\//i.test(item.image)) {
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.title || "Fotografia";
+      img.onerror = () => img.remove();
+      card.appendChild(img);
+    }
+
+    const content = document.createElement("div");
+    content.className = "ai-content";
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "Senza titolo";
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "";
+
+    const source = document.createElement("p");
+    source.className = "source";
+    source.textContent = (item.source || "Fonte non indicata") +
+      (item.date ? " · " + item.date : "");
+
+    content.append(title,description,source);
+
+    if (item.link && /^https?:\/\//i.test(item.link)) {
+      const link = document.createElement("a");
+      link.href = item.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Apri articolo originale";
+      content.appendChild(link);
+    }
+
+    const button = document.createElement("button");
+    button.className = "yellow";
+    button.textContent = "IMPORTA NEL PANNELLO";
+    button.onclick = () => importDraft(index);
+
+    content.appendChild(button);
+    card.appendChild(content);
+    container.appendChild(card);
   });
+}
+
+function importDraft(index) {
+  const item = drafts[index];
+
+  document.getElementById("title").value = item.title || "";
+  document.getElementById("description").value = item.description || "";
+  document.getElementById("source").value = item.source || "";
+  document.getElementById("articleLink").value = item.link || "";
+
+  const text = ((item.title || "") + " " + (item.description || "")).toLowerCase();
+  let category = "Ultime notizie";
+
+  if (text.includes("mercato") || text.includes("trasferimento")) {
+    category = "Calciomercato";
+  } else if (text.includes("allenamento")) {
+    category = "Allenamenti";
+  } else if (text.includes("partita") || text.includes("gol")) {
+    category = "Partite";
+  } else if (text.includes("squadra") || text.includes("giocatore")) {
+    category = "Squadra";
+  }
+
+  document.getElementById("category").value = category;
+
+  selectedImage = item.image || "";
+  preview.src = selectedImage;
+  preview.style.display = selectedImage ? "block" : "none";
+
+  window.scrollTo({top:0,behavior:"smooth"});
+  alert("Bozza importata. Controllala e premi SALVA NOTIZIA.");
+}
+
+async function displayDraftData(data) {
+  drafts = Array.isArray(data.news) ? data.news : [];
+  renderDrafts();
+  document.getElementById("aiStatus").textContent =
+    "Bozze caricate: " + drafts.length;
+}
+
+async function loadDrafts() {
+  const status = document.getElementById("aiStatus");
+  status.textContent = "Caricamento in corso...";
+
+  try {
+    const response = await fetch("data/news-drafts.json?t=" + Date.now(), {
+      cache:"no-store"
+    });
+    if (!response.ok) throw new Error("File non disponibile");
+    await displayDraftData(await response.json());
+  } catch(error) {
+    status.textContent = "Carica il file JSON manualmente";
+    document.getElementById("aiNews").innerHTML =
+      '<div class="empty">Non riesco a leggere il file. ' +
+      'Usa CARICA FILE BOZZE per selezionarlo dal dispositivo.</div>';
+  }
+}
+
+document.getElementById("draftFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    await displayDraftData(JSON.parse(await file.text()));
+  } catch(error) {
+    alert("File JSON non valido.");
+  }
 });
 
 function exportNews() {
-  const blob = new Blob(
-    [JSON.stringify(news, null, 2)],
-    {type:"application/json"}
-  );
+  const blob = new Blob([JSON.stringify(news,null,2)], {
+    type:"application/json"
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -351,6 +469,5 @@ function exportNews() {
 
 renderNews();
 </script>
-
 </body>
 </html>
