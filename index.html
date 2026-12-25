@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#a90f32">
   <meta name="description" content="LECCE NEWS: tutte le ultime notizie, risultati, mercato e aggiornamenti sull'US Lecce.">
   <title>LECCE NEWS | Tutto il mondo giallorosso</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
@@ -108,7 +108,6 @@
         </span>
       </div>
 
-      <!-- PROSSIMA PARTITA -->
       <div class="match-card">
         <div class="match-label">PROSSIMA PARTITA DEL LECCE</div>
 
@@ -117,7 +116,6 @@
         </div>
       </div>
 
-      <!-- PROSSIME GIORNATE -->
       <div class="match-history">
         <h3>Prossime giornate</h3>
 
@@ -126,7 +124,6 @@
         </div>
       </div>
 
-      <!-- ULTIMI RISULTATI -->
       <div class="match-history">
         <h3>Ultimi risultati</h3>
 
@@ -136,29 +133,49 @@
       </div>
 
     </section>
-<div class="lineups-wrap" id="lineupsWrap">
-  <div class="lineups-top">
-    <div>
-      <span class="lineups-kicker">SERIE A · FORMAZIONI</span>
-      <h3>Le formazioni ufficiali</h3>
-    </div>
-    <span class="lineups-state" id="lineupsState">IN ATTESA</span>
-  </div>
 
-  <div class="lineups-fixture" id="lineupsFixture">
-    Caricamento partita...
-  </div>
+    <!-- SQUADRA E FORMAZIONI -->
+    <section class="section-block two-col" id="squadra">
 
-  <div class="lineups-teams" id="lineupsTeams">
-    <div class="lineups-empty">
-      Le formazioni saranno mostrate qui quando saranno pubblicate.
-    </div>
-  </div>
+      <div>
+        <p class="eyebrow">LA SQUADRA</p>
+        <h2>Formazioni e protagonisti</h2>
 
-  <p class="lineups-updated" id="lineupsUpdated">
-    Dati forniti da GOAL API
-  </p>
-</div> 
+        <p class="intro">
+          Titolari, riserve, moduli e protagonisti
+          delle partite del Lecce.
+        </p>
+
+        <!-- GRAFICA FORMAZIONI -->
+        <div class="lineups-wrap" id="lineupsWrap">
+
+          <div class="lineups-top">
+            <div>
+              <span class="lineups-kicker">SERIE A · FORMAZIONI</span>
+              <h3>Le formazioni ufficiali</h3>
+            </div>
+
+            <span class="lineups-state" id="lineupsState">
+              IN ATTESA
+            </span>
+          </div>
+
+          <div class="lineups-fixture" id="lineupsFixture">
+            Caricamento partita...
+          </div>
+
+          <div class="lineups-teams" id="lineupsTeams">
+            <div class="lineups-empty">
+              Le formazioni saranno mostrate qui quando saranno pubblicate.
+            </div>
+          </div>
+
+          <p class="lineups-updated" id="lineupsUpdated">
+            Dati forniti da GOAL API
+          </p>
+
+        </div>
+      </div>
 
       <!-- CALCIOMERCATO -->
       <div id="mercato">
@@ -425,7 +442,6 @@
       return name === "US Lecce" ? "LECCE" : name;
     }
 
-    // CREA LE RIGHE DELLE PARTITE E DEI RISULTATI
     function createMatchRow(match, showScore) {
 
       const row = document.createElement("p");
@@ -441,12 +457,10 @@
         " - " +
         teamName(match.away);
 
-      // ORARIO DELLA PARTITA
       if (match.time) {
         text += " · Ore " + match.time;
       }
 
-      // PUNTEGGIO FINALE
       if (
         showScore &&
         match.score &&
@@ -477,7 +491,6 @@
       const data = await response.json();
       const match = data.nextMatch;
 
-      // PROSSIMA PARTITA
       if (!match) {
 
         next.textContent =
@@ -534,7 +547,6 @@
         next.replaceChildren(teams, details);
       }
 
-      // PROSSIME GIORNATE
       list.replaceChildren();
 
       (data.upcoming || []).forEach(match => {
@@ -546,7 +558,6 @@
           "Prossime partite non ancora disponibili.";
       }
 
-      // ULTIMI RISULTATI
       results.replaceChildren();
 
       (data.recentResults || []).forEach(match => {
@@ -558,7 +569,6 @@
           "Risultati non ancora disponibili.";
       }
 
-      // DATA DI AGGIORNAMENTO
       updated.textContent =
         "Aggiornato: " +
         new Date(data.updatedAt).toLocaleString("it-IT", {
@@ -582,6 +592,263 @@
 
       updated.textContent =
         "Errore di caricamento";
+
+      console.error(error);
+    }
+
+  })();
+  </script>
+
+  <!-- FORMAZIONI E PANCHINA GOAL API -->
+  <script>
+  (async function () {
+
+    const state = document.getElementById("lineupsState");
+    const fixture = document.getElementById("lineupsFixture");
+    const teams = document.getElementById("lineupsTeams");
+    const updated = document.getElementById("lineupsUpdated");
+
+    if (!state || !fixture || !teams) return;
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function createPlayer(player, index, shirtClass) {
+
+      const name = player && player.name
+        ? player.name
+        : "Giocatore";
+
+      const number = player && player.number != null
+        ? player.number
+        : index + 1;
+
+      return `
+        <div class="lineup-player">
+          <span class="shirt ${shirtClass}">
+            ${escapeHTML(number)}
+          </span>
+          <span class="player-name">
+            ${escapeHTML(name)}
+          </span>
+        </div>
+      `;
+    }
+
+    function createTeam(team, index) {
+
+      const starters = Array.isArray(team.startXI)
+        ? team.startXI
+        : [];
+
+      const substitutes = Array.isArray(team.substitutes)
+        ? team.substitutes
+        : [];
+
+      const isLecce = String(team.name || "")
+        .toLowerCase()
+        .includes("lecce");
+
+      const shirtClass = isLecce
+        ? "shirt-lecce"
+        : "shirt-away";
+
+      const formation = team.formation || "Modulo non disponibile";
+
+      let pitch = "";
+
+      if (starters.length > 0) {
+
+        const numbers = String(team.formation || "")
+          .split("-")
+          .map(Number)
+          .filter(number => number > 0);
+
+        const rowSizes = numbers.length
+          ? [1, ...numbers]
+          : [1, 4, 3, 3];
+
+        let cursor = 0;
+        const rows = [];
+
+        rowSizes.forEach(size => {
+
+          const players = starters.slice(cursor, cursor + size);
+          const startIndex = cursor;
+
+          cursor += size;
+
+          if (players.length) {
+            rows.push(`
+              <div class="pitch-row">
+                ${players.map((player, i) =>
+                  createPlayer(player, startIndex + i, shirtClass)
+                ).join("")}
+              </div>
+            `);
+          }
+
+        });
+
+        if (cursor < starters.length) {
+          rows.push(`
+            <div class="pitch-row">
+              ${starters.slice(cursor).map((player, i) =>
+                createPlayer(player, cursor + i, shirtClass)
+              ).join("")}
+            </div>
+          `);
+        }
+
+        pitch = `
+          <div class="football-pitch">
+            <div class="pitch-lines">
+              <span class="center-circle"></span>
+              <span class="center-line"></span>
+              <span class="goal goal-top"></span>
+              <span class="goal goal-bottom"></span>
+            </div>
+            ${rows.join("")}
+          </div>
+        `;
+
+      } else {
+
+        pitch = `
+          <div class="lineups-empty">
+            Titolari non ancora pubblicati.
+          </div>
+        `;
+
+      }
+
+      const bench = substitutes.length
+        ? `
+          <div class="bench">
+            <h5>Panchina · ${substitutes.length} riserve</h5>
+            <div class="bench-list">
+              ${substitutes.map((player, i) =>
+                createPlayer(player, i, shirtClass)
+              ).join("")}
+            </div>
+          </div>
+        `
+        : `
+          <div class="bench">
+            <h5>Panchina</h5>
+            <p class="bench-wait">
+              Riserve non ancora disponibili.
+            </p>
+          </div>
+        `;
+
+      return `
+        <article class="team-lineup">
+
+          <div class="team-lineup-head">
+            <div>
+              <h4>${escapeHTML(team.name || "Squadra")}</h4>
+              <span>${escapeHTML(formation)}</span>
+            </div>
+
+            <span class="lineup-count">
+              ${starters.length}/11 titolari
+            </span>
+          </div>
+
+          ${pitch}
+          ${bench}
+
+          ${
+            team.coach
+              ? `<p class="coach-name">
+                   Allenatore: <b>${escapeHTML(team.coach)}</b>
+                 </p>`
+              : ""
+          }
+
+        </article>
+      `;
+    }
+
+    try {
+
+      const response = await fetch(
+        "data/lecce-lineup.json?t=" + Date.now(),
+        { cache: "no-store" }
+      );
+
+      if (!response.ok) {
+        throw new Error("Dati formazioni non disponibili");
+      }
+
+      const data = await response.json();
+      const match = data.fixture;
+
+      fixture.textContent = match
+        ? match.home + " – " + match.away
+        : "Prossima partita del Lecce";
+
+      if (
+        data.status === "available" &&
+        Array.isArray(data.teams) &&
+        data.teams.length > 0
+      ) {
+
+        state.textContent = "UFFICIALI";
+        state.classList.add("state-live");
+
+        teams.innerHTML = data.teams
+          .map(createTeam)
+          .join("");
+
+      } else {
+
+        state.textContent =
+          data.status === "no_fixture"
+            ? "PARTITA NON TROVATA"
+            : "IN ATTESA";
+
+        teams.innerHTML = `
+          <div class="lineups-empty">
+            <b>Formazioni non ancora disponibili</b>
+            <span>
+              ${escapeHTML(
+                data.message ||
+                "Titolari e riserve appariranno qui quando saranno pubblicati."
+              )}
+            </span>
+          </div>
+        `;
+
+      }
+
+      if (data.updatedAt) {
+        updated.textContent =
+          "Ultimo controllo: " +
+          new Date(data.updatedAt).toLocaleString("it-IT") +
+          " · Fonte: GOAL API";
+      }
+
+    } catch (error) {
+
+      state.textContent = "NON DISPONIBILE";
+
+      fixture.textContent = "Dati della partita";
+
+      teams.innerHTML = `
+        <div class="lineups-empty">
+          Non è stato possibile caricare le formazioni.
+          Riprova più tardi.
+        </div>
+      `;
 
       console.error(error);
     }
