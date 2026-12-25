@@ -1,0 +1,136 @@
+{
+  "updatedAt": "2026-12-25T18:49:44.699295+00:00",
+  "source": "OpenFootball",
+  "nextMatch": {
+    "date": "2027-01-03",
+    "time": "",
+    "round": "Matchday 17",
+    "home": "Como 1907",
+    "away": "US Lecce",
+    "score": null
+  },
+  "upcoming": [
+    {
+      "date": "2027-01-03",
+      "time": "",
+      "round": "Matchday 17",
+      "home": "Como 1907",
+      "away": "US Lecce",
+      "score": null
+    },
+    {
+      "date": "2027-01-06",
+      "time": "",
+      "round": "Matchday 18",
+      "home": "US Lecce",
+      "away": "Parma Calcio 1913",
+      "score": null
+    },
+    {
+      "date": "2027-01-10",
+      "time": "",
+      "round": "Matchday 19",
+      "home": "ACF Fiorentina",
+      "away": "US Lecce",
+      "score": null
+    },
+    {
+      "date": "2027-01-17",
+      "time": "",
+      "round": "Matchday 20",
+      "home": "US Lecce",
+      "away": "Udinese Calcio",
+      "score": null
+    },
+    {
+      "date": "2027-01-24",
+      "time": "",
+      "round": "Matchday 21",
+      "home": "US Lecce",
+      "away": "Torino FC",
+      "score": null
+    },
+    {
+      "date": "2027-01-31",
+      "time": "",
+      "round": "Matchday 22",
+      "home": "Genoa CFC",
+      "away": "US Lecce",
+      "score": null
+    },
+    {
+      "date": "2027-02-07",
+      "time": "",
+      "round": "Matchday 23",
+      "home": "US Lecce",
+      "away": "SSC Napoli",
+      "score": null
+    },
+    {
+      "date": "2027-02-14",
+      "time": "",
+      "round": "Matchday 24",
+      "home": "AC Monza",
+      "away": "US Lecce",
+      "score": null
+    },
+    {
+      "date": "2027-02-21",
+      "time": "",
+      "round": "Matchday 25",
+      "home": "US Lecce",
+      "away": "Frosinone Calcio",
+      "score": null
+    },
+    {
+      "date": "2027-02-28",
+      "time": "",
+      "round": "Matchday 26",
+      "home": "Bologna FC 1909",
+      "away": "US Lecce",
+      "score": null
+    }
+  ],
+  "recentResults": [
+    {
+      "date": "2026-12-20",
+      "time": "",
+      "round": "Matchday 16",
+      "home": "US Lecce",
+      "away": "FC Internazionale Milano",
+      "score": null
+    },
+    {
+      "date": "2026-12-13",
+      "time": "",
+      "round": "Matchday 15",
+      "home": "US Lecce",
+      "away": "US Sassuolo Calcio",
+      "score": null
+    },
+    {
+      "date": "2026-12-06",
+      "time": "",
+      "round": "Matchday 14",
+      "home": "SSC Napoli",
+      "away": "US Lecce",
+      "score": null
+    },
+    {
+      "date": "2026-11-29",
+      "time": "",
+      "round": "Matchday 13",
+      "home": "US Lecce",
+      "away": "Atalanta BC",
+      "score": null
+    },
+    {
+      "date": "2026-11-21",
+      "time": "15:00",
+      "round": "Matchday 12",
+      "home": "SS Lazio",
+      "away": "US Lecce",
+      "score": null
+    }
+  ]
+}
