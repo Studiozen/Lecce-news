@@ -94,7 +94,7 @@
 
     </section>
 
-    <!-- PARTITE E RISULTATI AUTOMATICI -->
+    <!-- PARTITE E RISULTATI -->
     <section class="score-section" id="partite">
 
       <div class="section-heading light">
@@ -108,6 +108,7 @@
         </span>
       </div>
 
+      <!-- PROSSIMA PARTITA -->
       <div class="match-card">
         <div class="match-label">PROSSIMA PARTITA DEL LECCE</div>
 
@@ -116,15 +117,19 @@
         </div>
       </div>
 
+      <!-- PROSSIME GIORNATE -->
       <div class="match-history">
         <h3>Prossime giornate</h3>
+
         <div id="matchList">
           Caricamento calendario...
         </div>
       </div>
 
+      <!-- ULTIMI RISULTATI -->
       <div class="match-history">
         <h3>Ultimi risultati</h3>
+
         <div id="resultsList">
           Caricamento risultati...
         </div>
@@ -416,9 +421,14 @@
       return name === "US Lecce" ? "LECCE" : name;
     }
 
+    // CREA LE RIGHE DELLE PARTITE E DEI RISULTATI
     function createMatchRow(match, showScore) {
+
       const row = document.createElement("p");
-      row.className = "match-foot";
+
+      row.className = showScore
+        ? "match-foot result-row"
+        : "match-foot upcoming-row";
 
       let text =
         formatDate(match.date) +
@@ -427,15 +437,31 @@
         " - " +
         teamName(match.away);
 
-      if (showScore && match.score && match.score.length === 2) {
-        text += " · " + match.score[0] + " - " + match.score[1];
+      // ORARIO DELLA PARTITA
+      if (match.time) {
+        text += " · Ore " + match.time;
+      }
+
+      // PUNTEGGIO FINALE
+      if (
+        showScore &&
+        match.score &&
+        match.score.length === 2
+      ) {
+        text +=
+          " · " +
+          match.score[0] +
+          " - " +
+          match.score[1];
       }
 
       row.textContent = text;
+
       return row;
     }
 
     try {
+
       const response = await fetch(
         "data/lecce-matches.json?t=" + Date.now()
       );
@@ -447,9 +473,14 @@
       const data = await response.json();
       const match = data.nextMatch;
 
+      // PROSSIMA PARTITA
       if (!match) {
-        next.textContent = "Prossima partita non disponibile.";
+
+        next.textContent =
+          "Prossima partita non disponibile.";
+
       } else {
+
         const teams = document.createElement("div");
         teams.className = "teams";
 
@@ -459,7 +490,9 @@
         const homeBadge = document.createElement("span");
         homeBadge.className = "team-badge";
         homeBadge.textContent =
-          match.home === "US Lecce" ? "USL" : "⚽";
+          match.home.toLowerCase().includes("lecce")
+            ? "USL"
+            : "⚽";
 
         const homeName = document.createElement("b");
         homeName.textContent = teamName(match.home);
@@ -476,7 +509,9 @@
         const awayBadge = document.createElement("span");
         awayBadge.className = "team-badge opponent";
         awayBadge.textContent =
-          match.away === "US Lecce" ? "USL" : "⚽";
+          match.away.toLowerCase().includes("lecce")
+            ? "USL"
+            : "⚽";
 
         const awayName = document.createElement("b");
         awayName.textContent = teamName(match.away);
@@ -487,19 +522,27 @@
 
         const details = document.createElement("p");
         details.className = "match-foot";
+
         details.textContent =
           formatDate(match.date) +
-          (match.time ? " · " + match.time : "");
+          (match.time ? " · Ore " + match.time : "");
 
         next.replaceChildren(teams, details);
       }
 
+      // PROSSIME GIORNATE
       list.replaceChildren();
 
       (data.upcoming || []).forEach(match => {
         list.appendChild(createMatchRow(match, false));
       });
 
+      if (!(data.upcoming || []).length) {
+        list.textContent =
+          "Prossime partite non ancora disponibili.";
+      }
+
+      // ULTIMI RISULTATI
       results.replaceChildren();
 
       (data.recentResults || []).forEach(match => {
@@ -507,20 +550,34 @@
       });
 
       if (!(data.recentResults || []).length) {
-        results.textContent = "Risultati non ancora disponibili.";
+        results.textContent =
+          "Risultati non ancora disponibili.";
       }
 
+      // DATA DI AGGIORNAMENTO
       updated.textContent =
-        "Calendario aggiornato: " +
-        new Date(data.updatedAt).toLocaleDateString("it-IT");
+        "Aggiornato: " +
+        new Date(data.updatedAt).toLocaleString("it-IT", {
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
 
     } catch (error) {
+
       next.textContent =
         "Calendario temporaneamente non disponibile.";
 
-      list.textContent = "Impossibile caricare le prossime partite.";
-      results.textContent = "Impossibile caricare i risultati.";
-      updated.textContent = "Errore di caricamento";
+      list.textContent =
+        "Impossibile caricare le prossime partite.";
+
+      results.textContent =
+        "Impossibile caricare i risultati.";
+
+      updated.textContent =
+        "Errore di caricamento";
 
       console.error(error);
     }
