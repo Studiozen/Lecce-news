@@ -24,27 +24,34 @@ jobs:
           import json
           import os
           import urllib.request
+          import urllib.parse
           from pathlib import Path
           from datetime import datetime, timezone
 
           KEY = os.environ.get("GOAL_API_KEY")
+          BASE = "https://api.goal-api.com/v1"
+
           if not KEY:
               raise RuntimeError("Secret GOAL_API_KEY mancante")
 
-          BASE = "https://api.goal-api.com/v1"
+          def api(path, params=None):
+              url = BASE + path
 
-          def api(path):
+              if params:
+                  url += "?" + urllib.parse.urlencode(params)
+
               req = urllib.request.Request(
-                  BASE + path,
+                  url,
                   headers={
                       "Authorization": "Bearer " + KEY,
                       "Accept": "application/json"
                   }
               )
+
               with urllib.request.urlopen(req, timeout=30) as response:
                   result = json.loads(response.read().decode("utf-8"))
 
-              if not result.get("success", False):
+              if not result.get("success"):
                   raise RuntimeError("Risposta GOAL API non valida")
 
               return result.get("data")
@@ -58,109 +65,159 @@ jobs:
               "teams": []
           }
 
+          calendar_file = Path("data/lecce-matches.json")
+
+          if not calendar_file.exists():
+              raise RuntimeError("Calendario non trovato")
+
           calendar = json.loads(
-              Path("data/lecce-matches.json").read_text(encoding="utf-8")
+              calendar_file.read_text(encoding="utf-8")
           )
 
-          match = calendar.get("nextMatch")
+          next_match = calendar.get("nextMatch")
 
-          if not match or not match.get("date"):
+          if not next_match or not next_match.get("date"):
               raise RuntimeError("Prossima partita non disponibile")
 
-          fixtures = api("/fixtures/date/" + match["date"])
+          match_date = next_match["date"]
 
-          if not isinstance(fixtures, list):
-              fixtures = []
+          # CERCA LA SERIE A ITALIANA
+          leagues = api(
+              "/leagues",
+              {
+                  "search": "Serie A",
+                  "limit": 100
+              }
+          )
 
-          def get_name(value):
-              if isinstance(value, dict):
-                  return value.get("name", "")
-              return value or ""
+          league = next(
+              (
+                  item for item in leagues
+                  if item.get("name", "").strip().lower() == "serie a"
+                  and item.get("countryName", "").strip().lower() == "italy"
+                  and item.get("season") == "2026/2027"
+              ),
+              None
+          )
 
-          fixture = None
+          if not league:
+              raise RuntimeError(
+                  "Serie A italiana 2026/2027 non trovata"
+              )
 
-          for item in fixtures:
-              home = get_name(item.get("homeTeam") or item.get("home"))
-              away = get_name(item.get("awayTeam") or item.get("away"))
+          league_id = league["id"]
 
-              if "lecce" in (home + " " + away).lower():
-                  fixture = item
-                  break
+          # CERCA LE PARTITE DELLA SERIE A NELLA DATA
+          fixtures = api(
+              "/fixtures/date/" + match_date,
+              {
+                  "leagueId": league_id,
+                  "limit": 100
+              }
+          )
+
+          fixture = next(
+              (
+                  item for item in fixtures
+                  if "lecce" in (
+                      item.get("homeTeam", {}).get("name", "")
+                      + " "
+                      + item.get("awayTeam", {}).get("name", "")
+                  ).lower()
+              ),
+              None
+          )
 
           if fixture:
-              fixture_id = fixture.get("id") or fixture.get("matchId")
+              fixture_id = fixture["id"]
 
-              if not fixture_id:
-                  raise RuntimeError("ID partita non trovato")
-
-              home = get_name(fixture.get("homeTeam") or fixture.get("home"))
-              away = get_name(fixture.get("awayTeam") or fixture.get("away"))
+              home = fixture.get("homeTeam", {}).get("name", "")
+              away = fixture.get("awayTeam", {}).get("name", "")
 
               output["fixture"] = {
                   "id": fixture_id,
-                  "date": fixture.get("kickoffUtc") or match["date"],
+                  "date": fixture.get("kickoffUtc") or match_date,
                   "home": home,
                   "away": away
               }
 
-              lineups = api("/fixtures/" + str(fixture_id) + "/lineups")
+              # RECUPERA LE FORMAZIONI
+              lineups = api(
+                  "/fixtures/" + str(fixture_id) + "/lineups"
+              )
 
               def player_row(player):
-                  if not isinstance(player, dict):
-                      return {"name": str(player), "number": None}
-
                   return {
-                      "name": player.get("lineupPlayer") or player.get("name") or "Giocatore",
-                      "number": player.get("lineupNumber") or player.get("number"),
+                      "name": player.get("lineupPlayer") or "Giocatore",
+                      "number": player.get("lineupNumber"),
                       "position": player.get("playerPosition"),
                       "grid": player.get("lineupPosition")
                   }
 
-              def build_team(name, data, formation):
-                  data = data or {}
-                  coach = data.get("coach")
+              def build_team(name, side, formation):
+                  side = side or {}
+                  coaches = side.get("coach") or []
 
-                  if isinstance(coach, dict):
-                      coach = coach.get("name")
+                  coach = (
+                      coaches[0].get("lineupPlayer")
+                      if coaches else None
+                  )
 
                   return {
                       "name": name,
-                      "formation": formation or data.get("formation"),
+                      "formation": formation,
                       "coach": coach,
                       "startXI": [
-                          player_row(p) for p in data.get("startingLineups", [])
+                          player_row(p)
+                          for p in side.get("startingLineups", [])
                       ],
                       "substitutes": [
-                          player_row(p) for p in data.get("substitutes", [])
+                          player_row(p)
+                          for p in side.get("substitutes", [])
                       ]
                   }
 
-              home_data = lineups.get("home") or {}
-              away_data = lineups.get("away") or {}
-
               output["teams"] = [
-                  build_team(home, home_data, lineups.get("homeFormation")),
-                  build_team(away, away_data, lineups.get("awayFormation"))
+                  build_team(
+                      home,
+                      lineups.get("home"),
+                      lineups.get("homeFormation")
+                  ),
+                  build_team(
+                      away,
+                      lineups.get("away"),
+                      lineups.get("awayFormation")
+                  )
               ]
 
-              if any(team["startXI"] for team in output["teams"]):
+              if lineups.get("hasLineups"):
                   output["status"] = "available"
-                  output["message"] = "Formazioni disponibili."
+                  output["message"] = (
+                      "Formazioni ufficiali disponibili."
+                  )
+              else:
+                  output["message"] = (
+                      "In attesa della pubblicazione delle formazioni."
+                  )
 
           Path("data").mkdir(exist_ok=True)
+
           Path("data/lecce-lineup.json").write_text(
               json.dumps(output, ensure_ascii=False, indent=2),
               encoding="utf-8"
           )
 
+          print("Fonte:", output["source"])
           print("Stato:", output["status"])
           print("Squadre:", len(output["teams"]))
+
           PY
 
       - name: Salva formazioni
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add data/lecce-lineup.json
 
           if git diff --cached --quiet; then
