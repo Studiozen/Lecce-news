@@ -859,3 +859,287 @@ footer > small {
     align-items: flex-start;
   }
 }
+/* ===== GRAFICA FORMAZIONI LECCE ===== */
+
+.lineups-wrap {
+  margin-top: 25px;
+  background: #17191e;
+  color: white;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #343740;
+}
+
+.lineups-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 22px;
+  background: linear-gradient(120deg, #780b25, #a90f32);
+}
+
+.lineups-kicker {
+  color: #f5c400;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.lineups-top h3 {
+  font-size: 22px;
+  margin-top: 5px;
+}
+
+.lineups-state {
+  background: #292b32;
+  color: #f5c400;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: bold;
+}
+
+.state-live {
+  background: #d8f5e4;
+  color: #126d3b;
+}
+
+.lineups-fixture {
+  text-align: center;
+  padding: 16px;
+  color: #f5c400;
+  font-weight: bold;
+}
+
+.lineups-teams {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 18px;
+}
+
+.team-lineup {
+  background: #202229;
+  border: 1px solid #393b43;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.team-lineup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+}
+
+.team-lineup-head h4 {
+  font-size: 19px;
+}
+
+.team-lineup-head span {
+  color: #f5c400;
+  font-size: 12px;
+}
+
+.football-pitch {
+  position: relative;
+  min-height: 390px;
+  padding: 28px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 20px;
+  background: repeating-linear-gradient(
+    0deg,
+    #176b3a 0,
+    #176b3a 48px,
+    #1c7842 48px,
+    #1c7842 96px
+  );
+  border: 2px solid white;
+  margin: 0 12px;
+  border-radius: 5px;
+}
+
+.pitch-lines {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff99;
+  pointer-events: none;
+}
+
+.center-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid white;
+}
+
+.center-circle {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border: 1px solid white;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.goal {
+  position: absolute;
+  left: 35%;
+  width: 30%;
+  height: 8%;
+  border: 1px solid white;
+}
+
+.goal-top {
+  top: 0;
+  border-top: 0;
+}
+
+.goal-bottom {
+  bottom: 0;
+  border-bottom: 0;
+}
+
+.pitch-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 5px;
+}
+
+.lineup-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: 85px;
+  text-align: center;
+}
+
+.shirt {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 8px;
+  font-weight: 900;
+  font-size: 11px;
+}
+
+.shirt-lecce {
+  background: repeating-linear-gradient(
+    90deg,
+    #a90f32 0,
+    #a90f32 7px,
+    white 7px,
+    white 13px
+  );
+  color: black;
+}
+
+.shirt-away {
+  background: #eee;
+  color: #111;
+}
+
+.player-name {
+  font-size: 10px;
+  font-weight: bold;
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.bench {
+  padding: 18px;
+}
+
+.bench h5 {
+  color: #f5c400;
+  font-size: 15px;
+  margin-bottom: 13px;
+}
+
+.bench-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.bench-list .lineup-player {
+  flex-direction: row;
+  align-items: center;
+  max-width: none;
+  background: #2b2e36;
+  padding: 8px;
+  border-radius: 7px;
+  text-align: left;
+}
+
+.bench-list .player-name {
+  font-size: 11px;
+}
+
+.coach-name {
+  padding: 0 18px 18px;
+  color: #ccc;
+  font-size: 12px;
+}
+
+.lineups-empty {
+  background: #252830;
+  color: white;
+  padding: 28px 18px;
+  text-align: center;
+  border-radius: 8px;
+}
+
+.lineups-empty span {
+  display: block;
+  color: #bbb;
+  margin-top: 8px;
+}
+
+.lineups-updated {
+  padding: 12px 18px;
+  color: #999;
+  font-size: 10px;
+  text-align: right;
+}
+
+@media (min-width: 1000px) {
+  .lineups-teams {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .lineups-top {
+    padding: 16px;
+  }
+
+  .lineups-top h3 {
+    font-size: 18px;
+  }
+
+  .football-pitch {
+    min-height: 350px;
+    gap: 16px;
+  }
+
+  .player-name {
+    font-size: 9px;
+  }
+
+  .bench-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
