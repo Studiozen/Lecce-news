@@ -39,7 +39,7 @@ jobs:
 
           params = urllib.parse.urlencode({
               "league": "seriea",
-              "team": "US Lecce",
+              "team": "Lecce",
               "season": "2026"
           })
 
