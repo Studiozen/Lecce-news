@@ -110,7 +110,12 @@ img {
   font-weight: 900;
   clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
 }
-
+.brand-logo {
+  width: 52px;
+  height: 59px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .brand-text,
 .footer-brand div {
   display: flex;
