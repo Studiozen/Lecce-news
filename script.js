@@ -5,6 +5,7 @@
    Calendario: API Ninjas
    Formazioni ufficiali: GOAL API
    Statistiche tattiche: PitchAPI
+   Marcatori e cronaca: PitchAPI
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,10 +15,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const MATCHES_URL = "data/lecce-matches.json";
   const LINEUP_URL = "data/lecce-lineup.json";
   const STATS_URL = "data/lecce-statistiche.json";
+  const EVENTS_URL = "data/lecce-eventi.json";
 
   let allNews = [];
   let matchesData = null;
   let lineupData = null;
+  let eventsData = null;
 
   // =========================================
   // FUNZIONI GENERALI
@@ -239,6 +242,56 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // =========================================
+  // MARCATORI PITCHAPI
+  // =========================================
+
+  function getMatchScorers(match) {
+    if (!eventsData || !Array.isArray(eventsData.matches)) {
+      return "";
+    }
+
+    const eventMatch = eventsData.matches.find(item =>
+      item.date === match.date &&
+      item.home?.toLowerCase() === match.home?.toLowerCase() &&
+      item.away?.toLowerCase() === match.away?.toLowerCase()
+    );
+
+    if (!eventMatch || !Array.isArray(eventMatch.events)) {
+      return "";
+    }
+
+    const goals = eventMatch.events.filter(event =>
+      event.event_type === "goal" && event.player?.name
+    );
+
+    if (!goals.length) {
+      return "";
+    }
+
+    return `
+      <div class="match-scorers">
+        <strong>MARCATORI</strong>
+        <p>
+          ${goals.map(goal => {
+            const minute = goal.minute_added
+              ? `${goal.minute}+${goal.minute_added}'`
+              : `${goal.minute}'`;
+
+            const extra = [
+              goal.is_own_goal ? " (autogol)" : "",
+              goal.is_penalty ? " (rigore)" : ""
+            ].join("");
+
+            return `
+              <span>${safe(goal.player.name)} ${minute}${extra}</span>
+            `;
+          }).join(" · ")}
+        </p>
+      </div>
+    `;
+  }
+
+  // =========================================
   // CALENDARIO E RISULTATI API NINJAS
   // =========================================
 
@@ -285,6 +338,12 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
 
         ${
+          !isNextMatch && match.status === "final"
+            ? getMatchScorers(match)
+            : ""
+        }
+
+        ${
           isNextMatch
             ? `<button class="match-lineup-btn" type="button">
                  FORMAZIONI
@@ -302,6 +361,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       matchesData = await getJSON(MATCHES_URL);
+
+      // Recupero separato degli eventi:
+      // se PitchAPI non è disponibile, il calendario continua a funzionare.
+
+      try {
+        eventsData = await getJSON(EVENTS_URL);
+        console.log(
+          "Eventi caricati:",
+          eventsData.matches?.length || 0
+        );
+      } catch (eventError) {
+        eventsData = null;
+        console.warn("Eventi non disponibili:", eventError);
+      }
 
       const past = Array.isArray(matchesData.recentResults)
         ? matchesData.recentResults
@@ -369,7 +442,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       }
 
-      console.log("Calendario caricato:", past.length + future.length);
+      console.log(
+        "Calendario caricato:",
+        past.length + future.length
+      );
 
     } catch (error) {
       list.innerHTML = `
