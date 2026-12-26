@@ -356,7 +356,119 @@
 
     try {
       const response = await fetch(
-        "data/news-drafts.json?t=" + Date.now()
+    
+  <!-- NOTIZIE AUTOMATICHE -->
+  <script>
+  (async function () {
+
+    const featured = document.getElementById("featuredNews");
+    const list = document.getElementById("newsList");
+    const updatedAt = document.getElementById("updatedAt");
+
+    function cleanText(value) {
+      const temp = document.createElement("div");
+      temp.innerHTML = value || "";
+      return temp.textContent.trim();
+    }
+
+    function formatDate(value) {
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return "Data non disponibile";
+      }
+
+      return date.toLocaleString("it-IT", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function createNews(item, index) {
+      const article = document.createElement("article");
+
+      article.className =
+        index === 0
+          ? "feature-card news-card-feature"
+          : "mini-news news-card-compact";
+
+      if (item.image) {
+        try {
+          const imageURL = new URL(item.image);
+
+          if (imageURL.protocol === "https:") {
+            const img = document.createElement("img");
+            img.src = imageURL.href;
+            img.alt = item.title || "Notizia sul Lecce";
+            img.loading = "lazy";
+            img.decoding = "async";
+            article.appendChild(img);
+          }
+        } catch (error) {}
+      }
+
+      const content = document.createElement("div");
+      content.className = "card-content";
+
+      const category = document.createElement("span");
+      category.className = "category";
+      category.textContent =
+        index === 0 ? "ULTIMA NOTIZIA" : "DAL MONDO LECCE";
+
+      const title = document.createElement("h3");
+      const link = document.createElement("a");
+
+      link.textContent = item.title || "Notizia sul Lecce";
+
+      let validURL = null;
+
+      try {
+        const url = new URL(item.link);
+
+        if (url.protocol === "https:") {
+          validURL = url.href;
+          link.href = validURL;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+      } catch (error) {}
+
+      title.appendChild(link);
+
+      const description = document.createElement("p");
+      description.textContent =
+        cleanText(item.description) ||
+        "Apri l'articolo originale per leggere tutti i dettagli.";
+
+      const info = document.createElement("span");
+      info.className = "muted";
+      info.textContent =
+        (item.source || "Fonte") + " · " + formatDate(item.date);
+
+      content.append(category, title, description, info);
+
+      if (validURL) {
+        const readMore = document.createElement("a");
+        readMore.className = "news-read-more";
+        readMore.href = validURL;
+        readMore.target = "_blank";
+        readMore.rel = "noopener noreferrer";
+        readMore.textContent = "LEGGI TUTTO →";
+        content.appendChild(readMore);
+      }
+
+      article.appendChild(content);
+
+      return article;
+    }
+
+    try {
+      const response = await fetch(
+        "data/news-drafts.json?t=" + Date.now(),
+        { cache: "no-store" }
       );
 
       if (!response.ok) {
@@ -365,6 +477,8 @@
 
       const data = await response.json();
 
+      const cutoff = Date.now() - 5 * 24 * 60 * 60 * 1000;
+
       const news = (data.news || [])
         .filter(item => {
           const text = cleanText(
@@ -372,23 +486,34 @@
           ).toLowerCase();
 
           const source = (item.source || "").toLowerCase();
+          const link = (item.link || "").toLowerCase();
+          const published = new Date(item.date).getTime();
 
           return (
             /\blecce\b|\bgiallorossi\b|\bsalento\b/.test(text) &&
+            Number.isFinite(published) &&
+            published >= cutoff &&
             source !== "instagram" &&
-            source !== "facebook"
+            source !== "facebook" &&
+            source !== "ansa" &&
+            !source.includes("google news") &&
+            !link.includes("news.google.")
           );
         })
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
+        .sort((a, b) =>
+          new Date(b.date).getTime() - new Date(a.date).getTime()
+        );
 
-      featured.innerHTML = "";
-      list.innerHTML = "";
+      featured.replaceChildren();
+      list.replaceChildren();
 
       if (news.length === 0) {
         featured.textContent =
-          "Nessuna notizia pertinente disponibile al momento.";
+          "Nessuna notizia recente disponibile al momento.";
 
-        updatedAt.textContent = "In attesa di aggiornamenti";
+        updatedAt.textContent =
+          "In attesa di nuovi aggiornamenti";
+
         return;
       }
 
@@ -404,19 +529,21 @@
 
       updatedAt.textContent =
         "Ultimo aggiornamento: " +
-        new Date(data.updatedAt).toLocaleString("it-IT");
+        formatDate(data.updatedAt);
 
     } catch (error) {
       featured.textContent =
         "Non è stato possibile caricare le notizie.";
 
       updatedAt.textContent = "Errore di aggiornamento";
+
       console.error(error);
     }
 
   })();
   </script>
 
+        
   <!-- CALENDARIO E RISULTATI AUTOMATICI -->
   <script>
   (async function () {
