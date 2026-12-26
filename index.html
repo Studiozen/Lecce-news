@@ -1,266 +1,467 @@
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#a90f32">
-  <meta name="description" content="LECCE NEWS: tutte le ultime notizie, risultati, mercato e aggiornamenti sull'US Lecce.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>LECCE NEWS | Tutto il mondo giallorosso</title>
-  <link rel="stylesheet" href="style.css?v=3">
+
+  <meta name="description"
+    content="LECCE NEWS: notizie, risultati, calciomercato, formazioni e approfondimenti sull'US Lecce.">
+
+  <meta name="theme-color" content="#a90f32">
+
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-  <div class="topline">
-    IL PORTALE DEI TIFOSI GIALLOROSSI
-    <span id="today"></span>
-  </div>
-
+  <!-- HEADER -->
   <header class="site-header">
-    <a class="brand" href="#" aria-label="Lecce News home">
-      <span class="crest">USL</span>
-      <span><b>LECCE</b><small>NEWS</small></span>
-    </a>
+    <div class="top-strip">
+      <div class="container top-strip-inner">
+        <span>IL PORTALE DEI TIFOSI GIALLOROSSI</span>
+        <span id="today"></span>
+      </div>
+    </div>
 
-    <button class="menu-toggle" id="menuToggle"
-      aria-label="Apri menu" aria-expanded="false">☰</button>
+    <div class="container header-main">
 
-    <nav id="mainNav">
-      <a href="#ultime">ULTIME</a>
-      <a href="#squadra">SQUADRA</a>
-      <a href="#partite">PARTITE</a>
-      <a href="#mercato">MERCATO</a>
-      <a href="#video">VIDEO</a>
-    </nav>
+      <a href="#home" class="brand">
+        <span class="brand-shield">USL</span>
+        <span class="brand-text">
+          <strong>LECCE NEWS</strong>
+          <small>TUTTO IL MONDO GIALLOROSSO</small>
+        </span>
+      </a>
 
-    <span class="live-dot">● AGGIORNAMENTI</span>
+      <button class="menu-toggle" id="menuToggle"
+        aria-label="Apri menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="#home">HOME</a>
+        <a href="#notizie">NOTIZIE</a>
+        <a href="#partite">RISULTATI</a>
+        <a href="#squadra">SQUADRA</a>
+        <a href="#mercato">MERCATO</a>
+        <a href="#pronostico">PRONOSTICO</a>
+        <a href="#video">VIDEO</a>
+      </nav>
+
+    </div>
   </header>
 
-  <main>
+  <main id="home">
 
-    <!-- COPERTINA -->
-    <section class="hero" id="ultime">
-      <div class="hero-copy">
-        <p class="eyebrow">IL MONDO GIALLOROSSO</p>
-        <h1>La passione<br>non si ferma.</h1>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-overlay"></div>
+
+      <div class="container hero-content">
+        <span class="hero-tag">LECCE NEWS · STAGIONE 2026/27</span>
+
+        <h1>LA PASSIONE<br>
+          <span>NON SI FERMA.</span>
+        </h1>
 
         <p>
-          Notizie, partite e tutto quello che succede
-          intorno all'US Lecce.
+          Tutte le notizie, le emozioni e gli aggiornamenti
+          dal mondo giallorosso.
         </p>
 
-        <a class="cta" href="#newsGrid">
-          SCOPRI LE NOTIZIE <span>→</span>
+        <a href="#notizie" class="btn-primary">
+          SCOPRI LE NOTIZIE
         </a>
       </div>
 
-      <div class="hero-art">
+      <div class="hero-bottom">
+        <div class="container">
+          <span>UNA CITTÀ</span>
+          <span class="yellow-dot"></span>
+          <span>UNA SQUADRA</span>
+          <span class="yellow-dot"></span>
+          <span>UN'UNICA PASSIONE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWS BAR -->
+    <div class="news-bar">
+      <div class="container news-bar-inner">
+        <strong>ULTIME NEWS</strong>
+        <span>LECCE NEWS · TUTTO IL MONDO GIALLOROSSO</span>
+      </div>
+    </div>
+
+    <!-- NOTIZIE -->
+    <section class="section container" id="notizie">
+
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">DAL MONDO GIALLOROSSO</span>
+          <h2>Ultime notizie</h2>
+        </div>
+
+        <a href="#approfondimenti" class="section-link">
+          TUTTI GLI APPROFONDIMENTI →
+        </a>
+      </div>
+
+      <div class="news-filters">
+        <button class="filter-btn active" data-filter="all">Tutte</button>
+        <button class="filter-btn" data-filter="squadra">Squadra</button>
+        <button class="filter-btn" data-filter="mercato">Mercato</button>
+        <button class="filter-btn" data-filter="societa">Società</button>
+      </div>
+
+      <div class="news-grid" id="newsGrid">
+
+        <article class="news-card" data-category="squadra"
+          data-date="2026-12-26">
+
+          <a href="#approfondimenti" class="news-image">
+            <img src="assets/squadra-lecce.jpg"
+              alt="Squadra del Lecce">
+            <span class="image-category">SQUADRA</span>
+          </a>
+
+          <div class="news-body">
+            <span class="news-date">26 DICEMBRE 2026</span>
+            <h3>Il Lecce, tutte le novità sulla squadra giallorossa</h3>
+            <p>Segui gli aggiornamenti e le notizie dal gruppo giallorosso.</p>
+            <a href="#approfondimenti" class="read-more">LEGGI TUTTO →</a>
+          </div>
+        </article>
+
+        <article class="news-card" data-category="mercato"
+          data-date="2026-12-26">
+
+          <a href="#mercato" class="news-image">
+            <img src="assets/mercato.jpg" alt="Calciomercato Lecce">
+            <span class="image-category">CALCIOMERCATO</span>
+          </a>
+
+          <div class="news-body">
+            <span class="news-date">26 DICEMBRE 2026</span>
+            <h3>Mercato Lecce: trattative e indiscrezioni</h3>
+            <p>Le notizie sui possibili movimenti della società.</p>
+            <a href="#mercato" class="read-more">LEGGI TUTTO →</a>
+          </div>
+        </article>
+
+        <article class="news-card" data-category="squadra"
+          data-date="2026-12-26">
+
+          <a href="#squadra" class="news-image">
+            <img src="assets/falcone.jpg" alt="Calciatori del Lecce">
+            <span class="image-category">ROSA</span>
+          </a>
+
+          <div class="news-body">
+            <span class="news-date">26 DICEMBRE 2026</span>
+            <h3>La rosa giallorossa: aggiornamenti e protagonisti</h3>
+            <p>Approfondimenti sui giocatori e sulle prestazioni.</p>
+            <a href="#squadra" class="read-more">LEGGI TUTTO →</a>
+          </div>
+        </article>
+
+      </div>
+
+      <p class="empty-news" id="emptyNews" hidden>
+        Nessuna notizia disponibile per questa categoria.
+      </p>
+
+    </section>
+
+    <!-- STADIO -->
+    <section class="stadium-section">
+      <div class="stadium-photo">
         <img
           src="assets/Stadio_Via_del_mare_Lecce-Salernitana_3_settembre_2023.jpg"
           alt="Stadio Via del Mare di Lecce">
       </div>
+
+      <div class="stadium-content">
+        <span class="section-kicker">LA NOSTRA CASA</span>
+        <h2>VIA DEL MARE</h2>
+        <p>
+          Il cuore del Salento. Il luogo dove la passione
+          giallorossa incontra la storia e la sua gente.
+        </p>
+        <a href="#video" class="btn-outline">SCOPRI DI PIÙ</a>
+      </div>
     </section>
 
-    <!-- TICKER -->
-    <section class="ticker">
-      <strong>LECCE NEWS</strong>
-      <span>
-        Tutte le notizie sul mondo giallorosso.
-        Le indiscrezioni non sono notizie ufficiali.
-      </span>
-    </section>
-
-    <!-- ULTIME NOTIZIE -->
-    <section class="section-block" id="newsGrid">
+    <!-- PARTITE -->
+    <section class="section container" id="partite">
 
       <div class="section-heading">
         <div>
-          <p class="eyebrow">SEMPRE AGGIORNATO</p>
-          <h2>Ultime notizie</h2>
+          <span class="section-kicker">SERIE A</span>
+          <h2>Partite e risultati</h2>
         </div>
-
-        <span class="section-note" id="updatedAt">
-          Caricamento notizie...
-        </span>
       </div>
 
-      <div class="news-layout">
-        <div id="featuredNews">
-          <p>Caricamento della notizia principale...</p>
+      <div class="match-panel">
+
+        <div class="match-header">
+          <span>CALENDARIO GIALLOROSSO</span>
+          <span>STAGIONE 2026/27</span>
         </div>
 
-        <div class="news-list" id="newsList"></div>
-      </div>
+        <div id="matchesList">
 
+          <div class="match-row">
+            <div class="match-date">PROSSIMA PARTITA</div>
+
+            <div class="match-team">
+              <span class="team-badge">USL</span>
+              <strong>LECCE</strong>
+            </div>
+
+            <div class="match-score">VS</div>
+
+            <div class="match-team">
+              <span class="team-badge opponent">?</span>
+              <strong>AVVERSARIO</strong>
+            </div>
+
+            <div class="match-status">DA DEFINIRE</div>
+          </div>
+
+        </div>
+
+        <p class="data-note">
+          Calendario e risultati ufficiali da aggiornare.
+        </p>
+
+      </div>
     </section>
 
-    <!-- PARTITE E RISULTATI -->
-    <section class="score-section" id="partite">
+    <!-- SQUADRA -->
+    <section class="section team-section" id="squadra">
 
-      <div class="section-heading light">
+      <div class="container">
+
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">I PROTAGONISTI</span>
+            <h2>La squadra</h2>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+
+          <article class="feature-card">
+            <div class="feature-icon">⚽</div>
+            <h3>Formazioni</h3>
+            <p>
+              Probabili undici titolari, moduli e
+              aggiornamenti sulla formazione.
+            </p>
+            <a href="#formazioni">SCOPRI →</a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Analisi tattica</h3>
+            <p>
+              Analisi delle prestazioni, dei giocatori
+              e delle scelte tecniche.
+            </p>
+            <a href="#approfondimenti">SCOPRI →</a>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FORMAZIONI -->
+    <section class="section container" id="formazioni">
+
+      <div class="section-heading">
         <div>
-          <p class="eyebrow">SERIE A</p>
-          <h2>Partite & risultati</h2>
-        </div>
-
-        <span class="section-note" id="matchUpdated">
-          Caricamento calendario...
-        </span>
-      </div>
-
-      <div class="match-card">
-        <div class="match-label">PROSSIMA PARTITA DEL LECCE</div>
-
-        <div id="nextMatch">
-          Caricamento partita...
+          <span class="section-kicker">SCHEMI E GIOCATORI</span>
+          <h2>Formazioni</h2>
         </div>
       </div>
 
-      <div class="match-history">
-        <h3>Prossime giornate</h3>
-
-        <div id="matchList">
-          Caricamento calendario...
+      <div class="formation-panel">
+        <div class="formation-title">
+          <h3>Probabile formazione Lecce</h3>
+          <span>DA AGGIORNARE</span>
         </div>
-      </div>
 
-      <div class="match-history">
-        <h3>Ultimi risultati</h3>
+        <div class="pitch">
+          <div class="pitch-line"></div>
+          <div class="pitch-circle"></div>
 
-        <div id="resultsList">
-          Caricamento risultati...
+          <div class="pitch-row">
+            <span>ATTACCO</span>
+            <span>ATTACCO</span>
+          </div>
+
+          <div class="pitch-row">
+            <span>CENTROCAMPO</span>
+            <span>CENTROCAMPO</span>
+            <span>CENTROCAMPO</span>
+          </div>
+
+          <div class="pitch-row">
+            <span>DIFESA</span>
+            <span>DIFESA</span>
+            <span>DIFESA</span>
+            <span>DIFESA</span>
+          </div>
+
+          <div class="pitch-row goalkeeper">
+            <span>PORTIERE</span>
+          </div>
         </div>
+
+        <p class="data-note">
+          Schema illustrativo: i nomi e il modulo saranno inseriti
+          con le formazioni ufficiali.
+        </p>
       </div>
 
     </section>
 
-    <!-- SQUADRA E FORMAZIONI -->
-    <section class="section-block two-col" id="squadra">
+    <!-- MERCATO -->
+    <section class="section market-section" id="mercato">
 
-      <div>
-        <p class="eyebrow">LA SQUADRA</p>
-        <h2>Formazioni e protagonisti</h2>
+      <div class="container">
 
-        <p class="intro">
-          Titolari, riserve, moduli e protagonisti
-          delle partite del Lecce.
-        </p>
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">TRATTATIVE E INDISCREZIONI</span>
+            <h2>Calciomercato</h2>
+          </div>
+        </div>
 
-        <!-- GRAFICA FORMAZIONI -->
-        <div class="lineups-wrap" id="lineupsWrap">
+        <div class="market-grid">
 
-          <div class="lineups-top">
+          <article class="market-card">
+            <img src="assets/mercato.jpg" alt="Mercato Lecce">
             <div>
-              <span class="lineups-kicker">SERIE A · FORMAZIONI</span>
-              <h3>Le formazioni ufficiali</h3>
+              <span class="market-label">MERCATO</span>
+              <h3>Tutte le trattative del Lecce</h3>
+              <p>Acquisti, cessioni e indiscrezioni.</p>
             </div>
+          </article>
 
-            <span class="lineups-state" id="lineupsState">
-              IN ATTESA
-            </span>
+          <div class="market-info">
+            <h3>Il mercato giallorosso</h3>
+            <p>
+              Segui le notizie sui possibili arrivi,
+              le partenze e le strategie della società.
+            </p>
+            <p class="disclaimer">
+              Le indiscrezioni non sono notizie ufficiali
+              finché non vengono confermate.
+            </p>
           </div>
 
-          <div class="lineups-fixture" id="lineupsFixture">
-            Caricamento partita...
-          </div>
+        </div>
 
-          <div class="lineups-teams" id="lineupsTeams">
-            <div class="lineups-empty">
-              Le formazioni saranno mostrate qui quando saranno pubblicate.
-            </div>
-          </div>
+      </div>
+    </section>
 
-          <p class="lineups-updated" id="lineupsUpdated">
-            Dati forniti da GOAL API
-          </p>
+    <!-- PRONOSTICO -->
+    <section class="section container" id="pronostico">
 
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">ANALISI SPORTIVA</span>
+          <h2>Pronostico della partita</h2>
         </div>
       </div>
 
-      <!-- CALCIOMERCATO -->
-      <div id="mercato">
-        <p class="eyebrow">CALCIOMERCATO</p>
-        <h2>Dentro il mercato</h2>
+      <div class="prediction-panel">
+        <div class="prediction-icon">⚽</div>
 
-        <p class="intro">
-          Trattative, arrivi, partenze e indiscrezioni
-          sul mercato del Lecce.
-        </p>
-
-        <div class="market-row">
-          <span class="status rumor">INDISCREZIONE</span>
-          <div>
-            <b>Voci di mercato</b>
-            <small>Notizie da verificare.</small>
-          </div>
-        </div>
-
-        <div class="market-row">
-          <span class="status official">UFFICIALE</span>
-          <div>
-            <b>Comunicati del club</b>
-            <small>Annunci confermati dalla società.</small>
-          </div>
+        <div>
+          <h3>Analisi e previsione</h3>
+          <p>
+            Uno spazio dedicato all'analisi delle prossime
+            partite, alle statistiche e alle possibili
+            formazioni.
+          </p>
+          <span>CONTENUTI A SCOPO INFORMATIVO</span>
         </div>
       </div>
 
     </section>
 
-    <!-- ANALISI -->
-    <section class="prediction">
-      <div>
-        <p class="eyebrow">ANALISI AUTOMATICA</p>
-        <h2>Analisi della partita</h2>
+    <!-- APPROFONDIMENTI -->
+    <section class="section analysis-section" id="approfondimenti">
 
-        <p>
-          Analisi e approfondimenti sul rendimento
-          della squadra giallorossa.
-        </p>
-      </div>
+      <div class="container">
 
-      <div class="prediction-box">
-        <span>PROSSIMA PARTITA</span>
-        <b>Analisi in aggiornamento</b>
-        <small>
-          Dati statistici non ancora collegati.
-        </small>
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">OLTRE LA PARTITA</span>
+            <h2>Approfondimenti</h2>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+
+          <article class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h3>Analisi delle prestazioni</h3>
+            <p>
+              Numeri, statistiche e valutazioni
+              sulle partite del Lecce.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">🎙️</div>
+            <h3>Interviste e dichiarazioni</h3>
+            <p>
+              Le parole dei protagonisti e
+              gli aggiornamenti dalla società.
+            </p>
+          </article>
+
+        </div>
+
       </div>
     </section>
 
     <!-- VIDEO -->
-    <section class="section-block" id="video">
+    <section class="section container" id="video">
 
       <div class="section-heading">
         <div>
-          <p class="eyebrow">DAL CAMPO</p>
-          <h2>Video giallorossi</h2>
+          <span class="section-kicker">IL LECCE IN VIDEO</span>
+          <h2>Video e highlights</h2>
         </div>
-
-        <span class="section-note">
-          Contenuti ufficiali e autorizzati
-        </span>
       </div>
 
       <div class="video-grid">
 
-        <div class="video-placeholder">
-          <span>▶</span>
-          <b>Parate e grandi interventi</b>
-          <small>Video da aggiungere</small>
-        </div>
+        <article class="video-card">
+          <div class="video-placeholder">
+            <span>▶</span>
+          </div>
+          <h3>Highlights e partite</h3>
+          <p>Video e momenti delle partite giallorosse.</p>
+        </article>
 
-        <div class="video-placeholder">
-          <span>▶</span>
-          <b>Highlights delle partite</b>
-          <small>Video da aggiungere</small>
-        </div>
-
-        <div class="video-placeholder">
-          <span>▶</span>
-          <b>Interviste e conferenze</b>
-          <small>Video da aggiungere</small>
-        </div>
+        <article class="video-card">
+          <div class="video-placeholder">
+            <span>▶</span>
+          </div>
+          <h3>Interviste e conferenze</h3>
+          <p>Le dichiarazioni dei protagonisti.</p>
+        </article>
 
       </div>
 
@@ -269,526 +470,32 @@
   </main>
 
   <!-- FOOTER -->
-  <footer>
+  <footer class="footer">
 
-    <div class="brand footer-brand">
-      <span class="crest">USL</span>
-      <span><b>LECCE</b><small>NEWS</small></span>
+    <div class="container footer-content">
+
+      <div class="footer-brand">
+        <span class="brand-shield">USL</span>
+        <div>
+          <strong>LECCE NEWS</strong>
+          <small>TUTTO IL MONDO GIALLOROSSO</small>
+        </div>
+      </div>
+
+      <p>
+        La passione giallorossa, ogni giorno.
+      </p>
+
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> LECCE NEWS</span>
+        <span>Sito indipendente di informazione sportiva.</span>
+      </div>
+
     </div>
-
-    <p>
-      Portale indipendente dedicato ai tifosi dell'US Lecce.
-      Non è un sito ufficiale del club.
-    </p>
-
-    <small>
-      © <span id="year"></span> LECCE NEWS · Progetto indipendente
-    </small>
 
   </footer>
 
-  <!-- JAVASCRIPT GENERALE -->
   <script src="script.js"></script>
 
-  <!-- NOTIZIE AUTOMATICHE -->
-  <script>
-  (async function () {
-
-    const featured = document.getElementById("featuredNews");
-    const list = document.getElementById("newsList");
-    const updatedAt = document.getElementById("updatedAt");
-
-    function cleanText(value) {
-      const temp = document.createElement("div");
-      temp.innerHTML = value || "";
-      return temp.textContent.trim();
-    }
-
-    function formatDate(value) {
-      const date = new Date(value);
-
-      if (Number.isNaN(date.getTime())) {
-        return "Data non disponibile";
-      }
-
-      return date.toLocaleString("it-IT", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
-
-    function createNews(item, index) {
-      const article = document.createElement("article");
-
-      article.className =
-        index === 0
-          ? "feature-card news-card-feature"
-          : "mini-news news-card-compact";
-
-      if (item.image) {
-        try {
-          const imageURL = new URL(item.image);
-
-          if (imageURL.protocol === "https:") {
-            const img = document.createElement("img");
-            img.src = imageURL.href;
-            img.alt = item.title || "Notizia sul Lecce";
-            img.loading = "lazy";
-            img.decoding = "async";
-            article.appendChild(img);
-          }
-        } catch (error) {}
-      }
-
-      const content = document.createElement("div");
-      content.className = "card-content";
-
-      const category = document.createElement("span");
-      category.className = "category";
-      category.textContent =
-        index === 0 ? "ULTIMA NOTIZIA" : "DAL MONDO LECCE";
-
-      const title = document.createElement("h3");
-      const link = document.createElement("a");
-
-      link.textContent = item.title || "Notizia sul Lecce";
-
-      let validURL = null;
-
-      try {
-        const url = new URL(item.link);
-
-        if (url.protocol === "https:") {
-          validURL = url.href;
-          link.href = validURL;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-        }
-      } catch (error) {}
-
-      title.appendChild(link);
-
-      const description = document.createElement("p");
-      description.textContent =
-        cleanText(item.description) ||
-        "Apri l'articolo originale per leggere tutti i dettagli.";
-
-      const info = document.createElement("span");
-      info.className = "muted";
-      info.textContent =
-        (item.source || "Fonte") + " · " + formatDate(item.date);
-
-      content.append(category, title, description, info);
-
-      if (validURL) {
-        const readMore = document.createElement("a");
-        readMore.className = "news-read-more";
-        readMore.href = validURL;
-        readMore.target = "_blank";
-        readMore.rel = "noopener noreferrer";
-        readMore.textContent = "LEGGI TUTTO →";
-        content.appendChild(readMore);
-      }
-
-      article.appendChild(content);
-
-      return article;
-    }
-
-    try {
-      const response = await fetch(
-        "data/news-drafts.json?t=" + Date.now(),
-        { cache: "no-store" }
-      );
-
-      if (!response.ok) {
-        throw new Error("Impossibile leggere le notizie");
-      }
-
-      const data = await response.json();
-
-      const cutoff = Date.now() - 5 * 24 * 60 * 60 * 1000;
-
-      const news = (data.news || [])
-        .filter(item => {
-          const text = cleanText(
-            (item.title || "") + " " + (item.description || "")
-          ).toLowerCase();
-
-          const source = (item.source || "").toLowerCase();
-          const link = (item.link || "").toLowerCase();
-          const published = new Date(item.date).getTime();
-
-          return (
-            /\blecce\b|\bgiallorossi\b|\bsalento\b/.test(text) &&
-            Number.isFinite(published) &&
-            published >= cutoff &&
-            source !== "instagram" &&
-            source !== "facebook" &&
-            source !== "ansa" &&
-            !source.includes("google news") &&
-            !link.includes("news.google.")
-          );
-        })
-        .sort((a, b) =>
-          new Date(b.date).getTime() - new Date(a.date).getTime()
-        );
-
-      featured.replaceChildren();
-      list.replaceChildren();
-
-      if (news.length === 0) {
-        featured.textContent =
-          "Nessuna notizia recente disponibile al momento.";
-
-        updatedAt.textContent =
-          "In attesa di nuovi aggiornamenti";
-
-        return;
-      }
-
-      news.forEach((item, index) => {
-        const card = createNews(item, index);
-
-        if (index === 0) {
-          featured.appendChild(card);
-        } else {
-          list.appendChild(card);
-        }
-      });
-
-      updatedAt.textContent =
-        "Ultimo aggiornamento: " +
-        formatDate(data.updatedAt);
-
-    } catch (error) {
-      featured.textContent =
-        "Non è stato possibile caricare le notizie.";
-
-      updatedAt.textContent = "Errore di aggiornamento";
-
-      console.error(error);
-    }
-
-  })();
-  </script>
-
-  <!-- CALENDARIO E RISULTATI AUTOMATICI -->
-  <script>
-  (async function () {
-
-    const next = document.getElementById("nextMatch");
-    const list = document.getElementById("matchList");
-    const results = document.getElementById("resultsList");
-    const updated = document.getElementById("matchUpdated");
-
-    function formatDate(date) {
-      if (!date) return "Data non disponibile";
-
-      const parsed = new Date(date + "T12:00:00");
-
-      return parsed.toLocaleDateString("it-IT", {
-        weekday: "long",
-        day: "numeric",
-        month: "long"
-      });
-    }
-
-    function teamName(name) {
-      return name === "US Lecce" ? "LECCE" : name;
-    }
-
-    function createMatchRow(match, showScore) {
-
-      const row = document.createElement("p");
-
-      row.className = showScore
-        ? "match-foot result-row"
-        : "match-foot upcoming-row";
-
-      let text =
-        formatDate(match.date) +
-        " · " +
-        teamName(match.home) +
-        " - " +
-        teamName(match.away);
-
-      if (match.time) {
-        text += " · Ore " + match.time;
-      }
-
-      if (
-        showScore &&
-        match.score &&
-        match.score.length === 2
-      ) {
-        text +=
-          " · " +
-          match.score[0] +
-          " - " +
-          match.score[1];
-      }
-
-      row.textContent = text;
-
-      return row;
-    }
-
-    try {
-
-      const response = await fetch(
-        "data/lecce-matches.json?t=" + Date.now()
-      );
-
-      if (!response.ok) {
-        throw new Error("Calendario non disponibile");
-      }
-
-      const data = await response.json();
-      const match = data.nextMatch;
-
-      if (!match) {
-
-        next.textContent =
-          "Prossima partita non disponibile.";
-
-      } else {
-
-        const teams = document.createElement("div");
-        teams.className = "teams";
-
-        const home = document.createElement("div");
-        home.className = "team";
-
-        const homeBadge = document.createElement("span");
-        homeBadge.className = "team-badge";
-        homeBadge.textContent =
-          match.home.toLowerCase().includes("lecce")
-            ? "USL"
-            : "⚽";
-
-        const homeName = document.createElement("b");
-        homeName.textContent = teamName(match.home);
-
-        home.append(homeBadge, homeName);
-
-        const versus = document.createElement("div");
-        versus.className = "score";
-        versus.textContent = "VS";
-
-        const away = document.createElement("div");
-        away.className = "team";
-
-        const awayBadge = document.createElement("span");
-        awayBadge.className = "team-badge opponent";
-        awayBadge.textContent =
-          match.away.toLowerCase().includes("lecce")
-            ? "USL"
-            : "⚽";
-
-        const awayName = document.createElement("b");
-        awayName.textContent = teamName(match.away);
-
-        away.append(awayBadge, awayName);
-
-        teams.append(home, versus, away);
-
-        const details = document.createElement("p");
-        details.className = "match-foot";
-
-        details.textContent =
-          formatDate(match.date) +
-          (match.time ? " · Ore " + match.time : "");
-
-        next.replaceChildren(teams, details);
-      }
-
-      list.replaceChildren();
-
-      (data.upcoming || []).forEach(match => {
-        list.appendChild(createMatchRow(match, false));
-      });
-
-      if (!(data.upcoming || []).length) {
-        list.textContent =
-          "Prossime partite non ancora disponibili.";
-      }
-
-      results.replaceChildren();
-
-      (data.recentResults || []).forEach(match => {
-        results.appendChild(createMatchRow(match, true));
-      });
-
-      if (!(data.recentResults || []).length) {
-        results.textContent =
-          "Risultati non ancora disponibili.";
-      }
-
-      updated.textContent =
-        "Aggiornato: " +
-        new Date(data.updatedAt).toLocaleString("it-IT", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit"
-        });
-
-    } catch (error) {
-
-      next.textContent =
-        "Calendario temporaneamente non disponibile.";
-
-      list.textContent =
-        "Impossibile caricare le prossime partite.";
-
-      results.textContent =
-        "Impossibile caricare i risultati.";
-
-      updated.textContent =
-        "Errore di caricamento";
-
-      console.error(error);
-    }
-
-  })();
-  </script>
-
-  <!-- FORMAZIONI E PANCHINA GOAL API -->
-  <script>
-  (async function () {
-
-    const state = document.getElementById("lineupsState");
-    const fixture = document.getElementById("lineupsFixture");
-    const teams = document.getElementById("lineupsTeams");
-    const updated = document.getElementById("lineupsUpdated");
-
-    if (!state || !fixture || !teams) return;
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    }
-
-    function createPlayer(player, index, shirtClass) {
-
-      const name = player && player.name
-        ? player.name
-        : "Giocatore";
-
-      const number = player && player.number != null
-        ? player.number
-        : index + 1;
-
-      return `
-        <div class="lineup-player">
-          <span class="shirt ${shirtClass}">
-            ${escapeHTML(number)}
-          </span>
-          <span class="player-name">
-            ${escapeHTML(name)}
-          </span>
-        </div>
-      `;
-    }
-
-    function createTeam(team, index) {
-
-      const starters = Array.isArray(team.startXI)
-        ? team.startXI
-        : [];
-
-      const substitutes = Array.isArray(team.substitutes)
-        ? team.substitutes
-        : [];
-
-      const isLecce = String(team.name || "")
-        .toLowerCase()
-        .includes("lecce");
-
-      const shirtClass = isLecce
-        ? "shirt-lecce"
-        : "shirt-away";
-
-      const formation = team.formation || "Modulo non disponibile";
-
-      let pitch = "";
-
-      if (starters.length > 0) {
-
-        const numbers = String(team.formation || "")
-          .split("-")
-          .map(Number)
-          .filter(number => number > 0);
-
-        const rowSizes = numbers.length
-          ? [1, ...numbers]
-          : [1, 4, 3, 3];
-
-        let cursor = 0;
-        const rows = [];
-
-        rowSizes.forEach(size => {
-
-          const players = starters.slice(cursor, cursor + size);
-          const startIndex = cursor;
-
-          cursor += size;
-
-          if (players.length) {
-            rows.push(`
-              <div class="pitch-row">
-                ${players.map((player, i) =>
-                  createPlayer(player, startIndex + i, shirtClass)
-                ).join("")}
-              </div>
-            `);
-          }
-
-        });
-
-        if (cursor < starters.length) {
-          rows.push(`
-            <div class="pitch-row">
-              ${starters.slice(cursor).map((player, i) =>
-                createPlayer(player, cursor + i, shirtClass)
-              ).join("")}
-            </div>
-          `);
-        }
-
-        pitch = `
-          <div class="football-pitch">
-            <div class="pitch-lines">
-              <span class="center-circle"></span>
-              <span class="center-line"></span>
-              <span class="goal goal-top"></span>
-              <span class="goal goal-bottom"></span>
-            </div>
-            ${rows.join("")}
-          </div>
-        `;
-
-      } else {
-
-        pitch = `
-          <div class="lineups-empty">
-            Titolari non ancora pubblicati.
-          </div>
-        `;
-
-      }
-
-      const bench = substitutes.length
-        ? `
-          <div class="bench">
-            <h5>Panchina · ${substitutes.length} ris
+</body>
+</html>
