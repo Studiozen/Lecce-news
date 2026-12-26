@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -119,60 +120,11 @@
       </div>
 
       <div class="news-grid" id="newsGrid">
-
-        <article class="news-card" data-category="squadra"
-          data-date="2026-12-26">
-
-          <a href="#approfondimenti" class="news-image">
-            <img src="assets/squadra-lecce.jpg"
-              alt="Squadra del Lecce">
-            <span class="image-category">SQUADRA</span>
-          </a>
-
-          <div class="news-body">
-            <span class="news-date">26 DICEMBRE 2026</span>
-            <h3>Il Lecce, tutte le novità sulla squadra giallorossa</h3>
-            <p>Segui gli aggiornamenti e le notizie dal gruppo giallorosso.</p>
-            <a href="#approfondimenti" class="read-more">LEGGI TUTTO →</a>
-          </div>
-        </article>
-
-        <article class="news-card" data-category="mercato"
-          data-date="2026-12-26">
-
-          <a href="#mercato" class="news-image">
-            <img src="assets/mercato.jpg" alt="Calciomercato Lecce">
-            <span class="image-category">CALCIOMERCATO</span>
-          </a>
-
-          <div class="news-body">
-            <span class="news-date">26 DICEMBRE 2026</span>
-            <h3>Mercato Lecce: trattative e indiscrezioni</h3>
-            <p>Le notizie sui possibili movimenti della società.</p>
-            <a href="#mercato" class="read-more">LEGGI TUTTO →</a>
-          </div>
-        </article>
-
-        <article class="news-card" data-category="squadra"
-          data-date="2026-12-26">
-
-          <a href="#squadra" class="news-image">
-            <img src="assets/falcone.jpg" alt="Calciatori del Lecce">
-            <span class="image-category">ROSA</span>
-          </a>
-
-          <div class="news-body">
-            <span class="news-date">26 DICEMBRE 2026</span>
-            <h3>La rosa giallorossa: aggiornamenti e protagonisti</h3>
-            <p>Approfondimenti sui giocatori e sulle prestazioni.</p>
-            <a href="#squadra" class="read-more">LEGGI TUTTO →</a>
-          </div>
-        </article>
-
+        <p class="data-note">Caricamento delle ultime notizie...</p>
       </div>
 
       <p class="empty-news" id="emptyNews" hidden>
-        Nessuna notizia disponibile per questa categoria.
+        Nessuna notizia disponibile.
       </p>
 
     </section>
@@ -216,7 +168,7 @@
         <div id="matchesList">
 
           <div class="match-row">
-            <div class="match-date">PROSSIMA PARTITA</div>
+            <div class="match-date">CARICAMENTO</div>
 
             <div class="match-team">
               <span class="team-badge">USL</span>
@@ -230,13 +182,13 @@
               <strong>AVVERSARIO</strong>
             </div>
 
-            <div class="match-status">DA DEFINIRE</div>
+            <div class="match-status">IN AGGIORNAMENTO</div>
           </div>
 
         </div>
 
-        <p class="data-note">
-          Calendario e risultati ufficiali da aggiornare.
+        <p class="data-note" id="matchesNote">
+          Caricamento del calendario...
         </p>
 
       </div>
@@ -292,30 +244,25 @@
       </div>
 
       <div class="formation-panel">
+
         <div class="formation-title">
-          <h3>Probabile formazione Lecce</h3>
-          <span>DA AGGIORNARE</span>
+          <h3 id="formationTitle">Probabile formazione Lecce</h3>
+          <span id="formationStatus">IN AGGIORNAMENTO</span>
         </div>
 
-        <div class="pitch">
+        <div class="pitch" id="formationPitch">
           <div class="pitch-line"></div>
           <div class="pitch-circle"></div>
 
           <div class="pitch-row">
             <span>ATTACCO</span>
-            <span>ATTACCO</span>
           </div>
 
           <div class="pitch-row">
             <span>CENTROCAMPO</span>
-            <span>CENTROCAMPO</span>
-            <span>CENTROCAMPO</span>
           </div>
 
           <div class="pitch-row">
-            <span>DIFESA</span>
-            <span>DIFESA</span>
-            <span>DIFESA</span>
             <span>DIFESA</span>
           </div>
 
@@ -324,10 +271,10 @@
           </div>
         </div>
 
-        <p class="data-note">
-          Schema illustrativo: i nomi e il modulo saranno inseriti
-          con le formazioni ufficiali.
+        <p class="data-note" id="formationNote">
+          Le formazioni saranno mostrate quando saranno disponibili.
         </p>
+
       </div>
 
     </section>
