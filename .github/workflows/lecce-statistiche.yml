@@ -1,0 +1,228 @@
+
+name: Statistiche Lecce - PitchAPI
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lecce-statistiche
+  cancel-in-progress: true
+
+jobs:
+  aggiorna-statistiche:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Recupera statistiche PitchAPI
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.parse
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          KEY = os.environ.get("PITCHAPI_KEY")
+
+          if not KEY:
+              raise RuntimeError("Secret PITCHAPI_KEY mancante")
+
+          BASE = "https://api.pitchapi.dev/v1"
+
+          def api_get(path):
+              request = urllib.request.Request(
+                  BASE + path,
+                  headers={
+                      "X-API-KEY": KEY,
+                      "Accept": "application/json"
+                  }
+              )
+
+              with urllib.request.urlopen(
+                  request, timeout=30
+              ) as response:
+                  payload = json.loads(
+                      response.read().decode("utf-8")
+                  )
+
+              if "error" in payload:
+                  raise RuntimeError(
+                      str(payload["error"])
+                  )
+
+              if "data" not in payload:
+                  raise RuntimeError(
+                      "Risposta PitchAPI senza campo data"
+                  )
+
+              return payload["data"]
+
+          def get_list(data):
+              if isinstance(data, list):
+                  return data
+
+              if isinstance(data, dict):
+                  for key in ("matches", "fixtures", "results"):
+                      if isinstance(data.get(key), list):
+                          return data[key]
+
+              return []
+
+          def team_name(value):
+              if isinstance(value, dict):
+                  return value.get("name", "")
+              return str(value or "")
+
+          calendar_path = Path("data/lecce-matches.json")
+
+          if not calendar_path.exists():
+              raise RuntimeError("Calendario Lecce non trovato")
+
+          calendar = json.loads(
+              calendar_path.read_text(encoding="utf-8")
+          )
+
+          recent = calendar.get("recentResults", [])
+
+          if not recent:
+              raise RuntimeError(
+                  "Non ci sono ancora risultati del Lecce"
+              )
+
+          # Cerca prima la partita più recente del calendario
+          match_id = None
+          selected = None
+
+          for result in recent:
+              date = result.get("date")
+
+              if not date:
+                  continue
+
+              encoded_date = urllib.parse.quote(date, safe="")
+              matches = get_list(
+                  api_get(f"/date/{encoded_date}")
+              )
+
+              for match in matches:
+                  home = team_name(
+                      match.get("home_team")
+                      or match.get("homeTeam")
+                  )
+
+                  away = team_name(
+                      match.get("away_team")
+                      or match.get("awayTeam")
+                  )
+
+                  if "lecce" not in (
+                      home + " " + away
+                  ).lower():
+                      continue
+
+                  candidate_id = match.get("id")
+
+                  if candidate_id:
+                      selected = match
+                      match_id = candidate_id
+                      break
+
+              if match_id:
+                  break
+
+          output = {
+              "updatedAt": datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              "source": "PitchAPI",
+              "status": "pending",
+              "message": "",
+              "fixture": None,
+              "stats": None,
+              "advanced": None
+          }
+
+          if not match_id:
+              output["message"] = (
+                  "Partita Lecce non trovata su PitchAPI."
+              )
+          else:
+              summary = api_get(
+                  "/matches/" + urllib.parse.quote(
+                      str(match_id), safe=""
+                  )
+              )
+
+              stats = api_get(
+                  "/matches/" + urllib.parse.quote(
+                      str(match_id), safe=""
+                  ) + "/stats"
+              )
+
+              try:
+                  advanced = api_get(
+                      "/matches/" + urllib.parse.quote(
+                          str(match_id), safe=""
+                      ) + "/advanced"
+                  )
+              except Exception as error:
+                  advanced = {
+                      "unavailable": True,
+                      "message": str(error)
+                  }
+
+              output["fixture"] = summary
+              output["stats"] = stats
+              output["advanced"] = advanced
+
+              output["status"] = "available"
+              output["message"] = (
+                  "Dati recuperati da PitchAPI."
+              )
+
+          path = Path("data/lecce-statistiche.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+
+          path.write_text(
+              json.dumps(
+                  output,
+                  ensure_ascii=False,
+                  indent=2
+              ) + "\n",
+              encoding="utf-8"
+          )
+
+          print("Stato:", output["status"])
+          print("Messaggio:", output["message"])
+          PY
+
+      - name: Salva statistiche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/lecce-statistiche.json
+
+          if git diff --cached --quiet; then
+            echo "Nessun nuovo dato."
+          else
+            git commit -m "Aggiorna statistiche Lecce"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
