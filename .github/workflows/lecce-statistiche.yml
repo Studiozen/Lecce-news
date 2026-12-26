@@ -76,6 +76,11 @@ jobs:
                   return value.get("name", "")
               return str(value or "")
 
+          def team_id(value):
+              if isinstance(value, dict):
+                  return value.get("id")
+              return None
+
           calendar_path = Path("data/lecce-matches.json")
 
           if not calendar_path.exists():
@@ -101,10 +106,12 @@ jobs:
 
           for result in recent:
               date = result.get("date")
+
               if not date:
                   continue
 
               encoded_date = urllib.parse.quote(date, safe="")
+
               matches = get_matches(
                   api_get(f"/date/{encoded_date}")
               )
@@ -127,10 +134,22 @@ jobs:
                   continue
 
               match_id = selected.get("id")
+
               if not match_id:
                   continue
 
               encoded_id = urllib.parse.quote(str(match_id), safe="")
+
+              match_info = {
+                  "id": match_id,
+                  "date": date,
+                  "home": team_name(selected.get("home_team")),
+                  "away": team_name(selected.get("away_team")),
+                  "home_team_id": team_id(selected.get("home_team")),
+                  "away_team_id": team_id(selected.get("away_team")),
+                  "score_home": selected.get("score_home"),
+                  "score_away": selected.get("score_away")
+              }
 
               try:
                   events_data = api_get(
@@ -144,16 +163,10 @@ jobs:
                       else []
                   )
 
-                  events_output["matches"].append({
-                      "id": match_id,
-                      "date": date,
-                      "home": team_name(selected.get("home_team")),
-                      "away": team_name(selected.get("away_team")),
-                      "score_home": selected.get("score_home"),
-                      "score_away": selected.get("score_away"),
-                      "events": events,
-                      "eventsAvailable": True
-                  })
+                  match_info["events"] = events
+                  match_info["eventsAvailable"] = True
+
+                  events_output["matches"].append(match_info)
 
                   print("Eventi recuperati:", date, len(events))
 
@@ -184,17 +197,11 @@ jobs:
               except Exception as error:
                   print("Errore eventi", date, str(error))
 
-                  events_output["matches"].append({
-                      "id": match_id,
-                      "date": date,
-                      "home": team_name(selected.get("home_team")),
-                      "away": team_name(selected.get("away_team")),
-                      "score_home": selected.get("score_home"),
-                      "score_away": selected.get("score_away"),
-                      "events": [],
-                      "eventsAvailable": False,
-                      "message": "Eventi non disponibili"
-                  })
+                  match_info["events"] = []
+                  match_info["eventsAvailable"] = False
+                  match_info["message"] = "Eventi non disponibili"
+
+                  events_output["matches"].append(match_info)
 
           if latest_stats:
               Path("data/lecce-statistiche.json").write_text(
