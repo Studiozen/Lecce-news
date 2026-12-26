@@ -1,8 +1,10 @@
+
 /* =========================================
    LECCE NEWS - SISTEMA DINAMICO
    Notizie: Google News RSS tramite GitHub Actions
    Calendario: API Ninjas
    Formazioni ufficiali: GOAL API
+   Statistiche tattiche: PitchAPI
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -11,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const NEWS_URL = "data/news-drafts.json";
   const MATCHES_URL = "data/lecce-matches.json";
   const LINEUP_URL = "data/lecce-lineup.json";
+  const STATS_URL = "data/lecce-statistiche.json";
 
   let allNews = [];
   let matchesData = null;
@@ -541,17 +544,161 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================
+  // ANALISI TATTICA - PITCHAPI
+  // =========================================
+
+  function findStat(stats, key) {
+    const periods = stats?.periods || [];
+    const all = periods.find(period => period.period === "All");
+
+    if (!all) return null;
+
+    for (const group of all.groups || []) {
+      const item = (group.items || []).find(
+        item => item.key === key
+      );
+
+      if (item) return item;
+    }
+
+    return null;
+  }
+
+  function findAdvancedTeam(advanced, name) {
+    return (advanced?.teams || []).find(
+      item =>
+        item.team?.name?.toLowerCase() === name.toLowerCase()
+    );
+  }
+
+  async function loadTacticalAnalysis() {
+    try {
+      const data = await getJSON(STATS_URL);
+
+      if (data.status !== "available") {
+        throw new Error(
+          data.message || "Statistiche non disponibili"
+        );
+      }
+
+      const fixture = data.fixture;
+      const stats = data.stats;
+      const advanced = data.advanced;
+
+      if (
+        !fixture?.home_team?.name ||
+        !fixture?.away_team?.name ||
+        !stats?.periods
+      ) {
+        throw new Error("Formato statistiche non valido");
+      }
+
+      const homeName = fixture.home_team.name;
+      const awayName = fixture.away_team.name;
+
+      const lecceHome = homeName.toLowerCase() === "lecce";
+
+      if (!lecceHome && awayName.toLowerCase() !== "lecce") {
+        throw new Error("La partita trovata non riguarda il Lecce");
+      }
+
+      const lecceName = lecceHome ? homeName : awayName;
+      const opponent = lecceHome ? awayName : homeName;
+
+      const side = lecceHome ? "home" : "away";
+
+      const lecceAdvanced = findAdvancedTeam(
+        advanced,
+        lecceName
+      );
+
+      const passing = lecceAdvanced?.passing;
+      const defense = lecceAdvanced?.defending;
+      const territory = lecceAdvanced?.territory;
+
+      function value(key) {
+        const item = findStat(stats, key);
+        return item ? item[side] : "N/D";
+      }
+
+      const possession = value("BallPossesion");
+      const shots = value("total_shots");
+      const shotsOnTarget = value("ShotsOnTarget");
+      const passes = value("accurate_passes");
+      const corners = value("corners");
+      const xg = value("expected_goals");
+
+      // REPARTO DIFENSIVO
+
+      setText(
+        "analysisDefense",
+        defense
+          ? `Interventi difensivi: ${defense.defensive_actions ?? "N/D"}. Intercetti: ${defense.interceptions ?? "N/D"}. Contrasti: ${defense.tackles ?? "N/D"}. PPDA: ${defense.ppda ?? "N/D"}.`
+          : `Intercetti: ${value("interceptions")}. Contrasti: ${value("matchstats.headers.tackles")}.`
+      );
+
+      // CENTROCAMPO
+
+      setText(
+        "analysisMidfield",
+        passing && territory
+          ? `Precisione passaggi: ${passing.pass_accuracy ?? "N/D"}%. Passaggi progressivi: ${passing.progressive_passes ?? "N/D"}. Possesso: ${possession}%. Ingressi nel terzo finale: ${territory.final_third_entries ?? "N/D"}.`
+          : `Possesso palla: ${possession}%. Passaggi riusciti: ${passes}.`
+      );
+
+      // REPARTO OFFENSIVO
+
+      setText(
+        "analysisAttack",
+        `Tiri totali: ${shots}. Tiri in porta: ${shotsOnTarget}. xG: ${xg}. Corner: ${corners}.`
+      );
+
+      // STATISTICHE GENERALI
+
+      setText(
+        "analysisStatistics",
+        `${lecceName} ${fixture.score_home ?? "?"} - ${fixture.score_away ?? "?"} ${opponent}. Possesso: ${possession}%. Tiri: ${shots}. xG: ${xg}.`
+      );
+
+      // NOTA E FONTE
+
+      setText(
+        "tacticalAnalysisNote",
+        `Fonte: PitchAPI · ${formatDate(fixture.date)} · ${lecceName} contro ${opponent}. Dati della partita.`
+      );
+
+      console.log(
+        "Analisi tattica caricata:",
+        fixture,
+        data
+      );
+
+    } catch (error) {
+      console.error("Errore analisi tattica:", error);
+
+      setText(
+        "tacticalAnalysisNote",
+        "Statistiche momentaneamente non disponibili. Riproveremo al prossimo aggiornamento."
+      );
+    }
+  }
+
+  // =========================================
   // AVVIO
   // =========================================
 
   loadNews();
   loadMatches();
   loadLineup();
+  loadTacticalAnalysis();
 
+  // =========================================
   // AGGIORNAMENTI PERIODICI
+  // =========================================
 
   setInterval(loadNews, 5 * 60 * 1000);
   setInterval(loadMatches, 10 * 60 * 1000);
   setInterval(loadLineup, 15 * 60 * 1000);
+  setInterval(loadTacticalAnalysis, 30 * 60 * 1000);
 
 });
