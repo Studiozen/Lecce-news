@@ -111,10 +111,14 @@ img {
   clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
 }
 .brand-logo {
-  width: 52px;
-  height: 59px;
+  display: block;
+  width: 52px !important;
+  height: 59px !important;
+  max-width: 52px;
+  max-height: 59px;
   object-fit: contain;
-  flex-shrink: 0;
+  flex: 0 0 52px;
+}
 }
 .brand-text,
 .footer-brand div {
