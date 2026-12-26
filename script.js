@@ -1,4 +1,3 @@
-
 /* =========================================
    LECCE NEWS - SISTEMA DINAMICO
    Notizie: Google News RSS tramite GitHub Actions
@@ -6,7 +5,7 @@
    Formazioni ufficiali: GOAL API
    Statistiche tattiche: PitchAPI
    Marcatori e cronaca: PitchAPI
-========================================== */
+========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
   const $ = id => document.getElementById(id);
@@ -17,84 +16,84 @@ document.addEventListener("DOMContentLoaded", () => {
   const STATS_URL = "data/lecce-statistiche.json";
   const EVENTS_URL = "data/lecce-eventi.json";
 
-  lascia tutte le notizie = [];
-  lascia matchesData = null;
-  lascia lineupData = null;
-  lascia che eventsData = null;
+  let allNews = [];
+  let matchesData = null;
+  let lineupData = null;
+  let eventsData = null;
 
   // FUNZIONI GENERALI
 
-  funzione sicura(valore = "") {
-    restituisci String(value).replace(/[&<>"']/g, char => ({
-      "&": "&",
-      "<": "<",
-      ">": ">",
-      '"': """,
-      "'": "'"
+  function safe(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
     }[char]));
   }
 
-  funzione asincrona getJSON(url) {
+  async function getJSON(url) {
     const response = await fetch(url + "?t=" + Date.now(), {
       cache: "no-store"
     });
 
-    se (!response.ok) {
-      genera un nuovo errore("Errore HTTP " + response.status);
+    if (!response.ok) {
+      throw new Error("Errore HTTP " + response.status);
     }
 
-    restituisce response.json();
+    return response.json();
   }
 
-  funzione formatDate(dateValue, timeValue = "") {
-    if (!dateValue) restituisce "Dati da confermare";
+  function formatDate(dateValue, timeValue = "") {
+    if (!dateValue) return "Data da confermare";
 
-    Lascia la data;
+    let date;
 
     if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
-      const [anno, mese, giorno] = dateValue.split("-").map(Numero);
-      data = nuovo Data(anno, mese - 1, giorno);
+      const [year, month, day] = dateValue.split("-").map(Number);
+      date = new Date(year, month - 1, day);
     } else {
-      data = nuovo Data(valoredata);
+      date = new Date(dateValue);
     }
 
     if (Number.isNaN(date.getTime())) {
-      restituisci "Data da confermare";
+      return "Data da confermare";
     }
 
     const formatted = date.toLocaleDateString("it-IT", {
-      giorno: "2 cifre",
-      mese: "lungo",
-      anno: "numerico"
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
     });
 
-    Valore di ritorno
-      ? `${formattato} alle ore ${timeValue}`
-      : formattato;
+    return timeValue
+      ? `${formatted} alle ore ${timeValue}`
+      : formatted;
   }
 
-  funzione impostaTesto(id, valore) {
+  function setText(id, value) {
     const element = $(id);
-    se (elemento) elemento.testo = valore;
+    if (element) element.textContent = value;
   }
 
   // DATA E ANNO
 
-  setText("oggi", new Date().toLocaleDateString("it-IT", {
-    giorno della settimana: "lungo",
-    giorno: "numerico",
-    mese: "lungo",
-    anno: "numerico"
+  setText("today", new Date().toLocaleDateString("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
   }));
 
-  setText("anno", new Date().getFullYear());
+  setText("year", new Date().getFullYear());
 
   // MENU MOBILE
 
   const menuToggle = $("menuToggle");
   const mainNav = $("mainNav");
 
-  se (menuToggle && mainNav) {
+  if (menuToggle && mainNav) {
     menuToggle.addEventListener("click", () => {
       const open = mainNav.classList.toggle("open");
       menuToggle.setAttribute("aria-expanded", String(open));
@@ -108,53 +107,53 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // NOTIFICA
+  // NOTIZIE
 
-  funzione getNewsCategory(item) {
-    const testo = (
+  function getNewsCategory(item) {
+    const text = (
       (item.title || "") + " " + (item.description || "")
     ).toLowerCase();
 
     if (/mercato|trasferimento|acquisto|cessione|trattativa/.test(text)) {
-      restituisci "mercato";
+      return "mercato";
     }
 
-    se (/società|presidente|dirigenti|club|dirigenza/.test(testo)) {
-      restituisci "societa";
+    if (/società|presidente|dirigenti|club|dirigenza/.test(text)) {
+      return "societa";
     }
 
-    restituisci "quadra";
+    return "squadra";
   }
 
-  funzione renderNews(filter = "all") {
+  function renderNews(filter = "all") {
     const grid = $("newsGrid");
     const empty = $("emptyNews");
 
-    se (!griglia) restituisci;
+    if (!grid) return;
 
     const filtered = allNews.filter(item =>
-      filtro === "tutto" || getNewsCategory(elemento) === filtro
+      filter === "all" || getNewsCategory(item) === filter
     );
 
-    se (!lunghezza filtrata) {
+    if (!filtered.length) {
       grid.innerHTML = "";
-      se (vuoto) vuoto.nascosto = falso;
-      ritorno;
+      if (empty) empty.hidden = false;
+      return;
     }
 
-    se (vuoto) vuoto.nascosto = vero;
+    if (empty) empty.hidden = true;
 
     grid.innerHTML = filtered.slice(0, 12).map(item => {
-      const titolo = oggetto.titolo || "NotiziaLecce";
+      const title = item.title || "Notizia Lecce";
       const description = item.description || "";
       const source = item.source || "Fonte esterna";
       const link = item.link || "#";
       const date = item.date || "";
 
-      ritorno `
+      return `
         <article class="news-card">
           <div class="news-image news-image-placeholder">
-            <span class="image-category">ULTIME NOTIZIE</span>
+            <span class="image-category">ULTIME NEWS</span>
           </div>
 
           <div class="news-body">
@@ -174,26 +173,26 @@ document.addEventListener("DOMContentLoaded", () => {
               LEGGI LA NOTIZIA →
             </a>
           </div>
-        </articolo>
+        </article>
       `;
     }).join("");
   }
 
-  funzione asincrona loadNews() {
+  async function loadNews() {
     const grid = $("newsGrid");
-    se (!griglia) restituisci;
+    if (!grid) return;
 
-    prova {
+    try {
       const data = await getJSON(NEWS_URL);
 
-      se (!Array.isArray(data.news)) {
-        lanciare un nuovo Errore("Formato notizie non valido");
+      if (!Array.isArray(data.news)) {
+        throw new Error("Formato notizie non valido");
       }
 
       allNews = data.news
         .filter(item => item && item.title && item.link)
         .sort((a, b) =>
-          nuovo Date(b.date || 0) - nuovo Date(a.date || 0)
+          new Date(b.date || 0) - new Date(a.date || 0)
         );
 
       renderNews(
@@ -202,17 +201,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
       console.log("Notizie caricate:", allNews.length);
 
-    } catch (errore) {
+    } catch (error) {
       grid.innerHTML = `
         <p class="data-note">
           Notizie momentaneamente non disponibili.
           <a href="${NEWS_URL}" target="_blank">
             Apri il file delle notizie
-          </a>
+          </a>.
         </p>
       `;
 
-      console.error("Notifica di errore:", errore);
+      console.error("Errore notizie:", error);
     }
   }
 
@@ -231,35 +230,56 @@ document.addEventListener("DOMContentLoaded", () => {
   // MARCATORI PITCHAPI - DIVISI PER SQUADRA
   // =========================================
 
-  funzione getMatchScorers(match) {
-    se (!eventsData || !Array.isArray(eventsData.matches)) {
-      ritorno "";
+  function normalizeTeamName(value) {
+    return String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]/g, "");
+  }
+
+  function sameTeamName(a, b) {
+    const first = normalizeTeamName(a);
+    const second = normalizeTeamName(b);
+
+    const aliases = {
+      inter: "internazionale",
+      internazionale: "internazionale"
+    };
+
+    return (aliases[first] || first) ===
+           (aliases[second] || second);
+  }
+
+  function getMatchScorers(match) {
+    if (!eventsData || !Array.isArray(eventsData.matches)) {
+      return "";
     }
 
     const eventMatch = eventsData.matches.find(item =>
       item.date === match.date &&
-      item.home?.toLowerCase() === match.home?.toLowerCase() &&
-      item.away?.toLowerCase() === match.away?.toLowerCase()
+      sameTeamName(item.home, match.home) &&
+      sameTeamName(item.away, match.away)
     );
 
-    se (!eventMatch || !Array.isArray(eventMatch.events)) {
-      ritorno "";
+    if (!eventMatch || !Array.isArray(eventMatch.events)) {
+      return "";
     }
 
     const homeId = eventMatch.home_team_id;
     const awayId = eventMatch.away_team_id;
 
-    se (!homeId || !awayId) {
-      ritorno "";
+    if (!homeId || !awayId) {
+      return "";
     }
 
-    const obiettivi = eventMatch.events.filter(evento =>
+    const goals = eventMatch.events.filter(event =>
       event.event_type === "goal" && event.player?.name
     );
 
-    se (!obiettivi.lunghezza) restituisci "";
+    if (!goals.length) return "";
 
-    const homeGoals = obiettivi
+    const homeGoals = goals
       .filter(event => String(event.team_id) === String(homeId))
       .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
 
@@ -267,13 +287,13 @@ document.addEventListener("DOMContentLoaded", () => {
       .filter(event => String(event.team_id) === String(awayId))
       .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
 
-    funzione renderGoals(teamGoals) {
+    function renderGoals(teamGoals) {
       if (!teamGoals.length) {
-        restituisci `<span class="no-scorer">—</span>`;
+        return `<span class="no-scorer">—</span>`;
       }
 
-      restituisci teamGoals.map(obiettivo => {
-        const minuto = obiettivo_minuto_aggiunto
+      return teamGoals.map(goal => {
+        const minute = goal.minute_added
           ? `${goal.minute}+${goal.minute_added}'`
           : `${goal.minute}'`;
 
@@ -282,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
           goal.is_penalty ? " (rigore)" : ""
         ].join("");
 
-        ritorno `
+        return `
           <span class="scorer-item">
             ${safe(goal.player.name)}
             <small>${safe(minute)}${safe(extra)}</small>
@@ -291,7 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }).join("");
     }
 
-    ritorno `
+    return `
       <div class="match-scorers match-scorers-split">
 
         <div class="scorers-column scorers-home">
@@ -310,7 +330,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // CALENDARIO E RISULTATI API NINJAS
 
-  funzione matchHTML(match, isNextMatch = false) {
+  function matchHTML(match, isNextMatch = false) {
     const score = Array.isArray(match.score) &&
       match.score.length >= 2
       ? `${safe(match.score[0])} - ${safe(match.score[1])}`
@@ -325,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? "IN DIRETTA"
         : "DA GIOCARE";
 
-    ritorno `
+    return `
       <article class="match-entry">
 
         <div class="match-row">
@@ -362,23 +382,23 @@ document.addEventListener("DOMContentLoaded", () => {
           isNextMatch
             ? `<button class="match-lineup-btn" type="button">
                  FORMAZIONI
-               </button>
+               </button>`
             : ""
         }
 
-      </articolo>
+      </article>
     `;
   }
 
-  funzione asincrona loadMatches() {
+  async function loadMatches() {
     const list = $("matchesList");
-    se (!lista) restituisci;
+    if (!list) return;
 
-    prova {
-      matchesData = attendi getJSON(URL_MATCHES);
+    try {
+      matchesData = await getJSON(MATCHES_URL);
 
-      prova {
-        eventsData = attendi getJSON(EVENTS_URL);
+      try {
+        eventsData = await getJSON(EVENTS_URL);
 
         console.log(
           "Eventi caricati:",
@@ -398,7 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? matchesData.upcoming
         : [];
 
-      lascia html = "";
+      let html = "";
 
       if (past.length) {
         html += `
@@ -425,11 +445,11 @@ document.addEventListener("DOMContentLoaded", () => {
             next.home === match.home &&
             next.away === match.away;
 
-          restituisce matchHTML(match, isNext);
+          return matchHTML(match, isNext);
         }).join("");
       }
 
-      se (!html) {
+      if (!html) {
         html = `
           <p class="data-note">
             Nessuna partita disponibile al momento.
@@ -441,7 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const note = $("matchesNote");
 
-      se (nota) {
+      if (note) {
         note.textContent = matchesData.updatedAt
           ? "Ultimo aggiornamento: " +
             formatDate(matchesData.updatedAt)
@@ -450,7 +470,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const lineupButton = list.querySelector(".match-lineup-btn");
 
-      se (lineupButton) {
+      if (lineupButton) {
         lineupButton.addEventListener("click", () => {
           loadLineup(true);
         });
@@ -458,41 +478,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
       console.log(
         "Calendario caricato:",
-        lunghezza passata + lunghezza futura
+        past.length + future.length
       );
 
-    } catch (errore) {
+    } catch (error) {
       list.innerHTML = `
         <p class="data-note">
           Calendario momentaneamente non disponibile.
           <a href="${MATCHES_URL}" target="_blank">
             Controlla i dati delle partite
-          </a>
+          </a>.
         </p>
       `;
 
-      console.error("Errore calendario:", errore);
+      console.error("Errore calendario:", error);
     }
   }
 
   // FORMAZIONI UFFICIALI GOAL API
 
-  funzione renderTeamLineup(team) {
+  function renderTeamLineup(team) {
     const starters = Array.isArray(team.startXI)
       ? team.startXI
       : [];
 
-    const sostituti = Array.isArray(squadra sostituti)
+    const substitutes = Array.isArray(team.substitutes)
       ? team.substitutes
       : [];
 
-    ritorno `
+    return `
       <div class="lineup-team">
 
         <h4>${safe(team.name || "Squadra")}</h4>
 
         ${
-          formazione del team
+          team.formation
             ? `<p>Modulo: ${safe(team.formation)}</p>`
             : ""
         }
@@ -503,10 +523,10 @@ document.addEventListener("DOMContentLoaded", () => {
             : ""
         }
 
-        <h5>TITOLI</h5>
+        <h5>TITOLARI</h5>
 
         ${
-          starters.lunghezza
+          starters.length
             ? `<ul>
                 ${starters.map(player => `
                   <li>
@@ -515,14 +535,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span>${safe(player.position || "")}</span>
                   </li>
                 `).join("")}
-              </ul>
+              </ul>`
             : "<p>Titolari non ancora pubblicati.</p>"
         }
 
         ${
-          sostituisce la lunghezza
+          substitutes.length
             ? `
-              <h5>RISERVA</h5>
+              <h5>RISERVE</h5>
               <ul>
                 ${substitutes.map(player => `
                   <li>
@@ -540,16 +560,16 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   }
 
-  funzione asincrona loadLineup(scrollToSection = false) {
-    const titolo = $("TitoloFormazione");
+  async function loadLineup(scrollToSection = false) {
+    const title = $("formationTitle");
     const status = $("formationStatus");
     const pitch = $("formationPitch");
-    const note = $("Note formative");
+    const note = $("formationNote");
 
-    if (titolo) title.textContent = "Formazioni ufficiali Lecce";
-    if (stato) status.textContent = "CARICAMENTO";
+    if (title) title.textContent = "Formazioni ufficiali Lecce";
+    if (status) status.textContent = "CARICAMENTO";
 
-    se (tono) {
+    if (pitch) {
       pitch.innerHTML = `
         <p class="formation-message">
           Controllo delle formazioni ufficiali...
@@ -557,19 +577,19 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     }
 
-    se (scorri per la sezione) {
+    if (scrollToSection) {
       $("formazioni")?.scrollIntoView({
-        comportamento: "fluido",
-        blocco: "inizio"
+        behavior: "smooth",
+        block: "start"
       });
     }
 
-    prova {
-      lineupData = attendi getJSON(LINEUP_URL);
+    try {
+      lineupData = await getJSON(LINEUP_URL);
 
-      se (lineupData.status !== "available") {
-        genera un nuovo errore(
-          lineupData.messaggio || "Formazioni ufficiali non ancora disponibili"
+      if (lineupData.status !== "available") {
+        throw new Error(
+          lineupData.message || "Formazioni ufficiali non ancora disponibili"
         );
       }
 
@@ -578,42 +598,42 @@ document.addEventListener("DOMContentLoaded", () => {
         : [];
 
       const lecceTeam = teams.find(team =>
-        String(team.name || "").toLowerCase().include("lecce")
+        String(team.name || "").toLowerCase().includes("lecce")
       );
 
       const totalPlayers = teams.reduce((total, team) => {
-        restituisci totale +
+        return total +
           (Array.isArray(team.startXI) ? team.startXI.length : 0);
       }, 0);
 
-      se (!teams.length || !lecceTeam || !totalPlayers) {
-        lanciare nuovo Errore("Formazioni ufficiali non ancora disponibili");
+      if (!teams.length || !lecceTeam || !totalPlayers) {
+        throw new Error("Formazioni ufficiali non ancora disponibili");
       }
 
-      se (tono) {
+      if (pitch) {
         pitch.innerHTML = teams.map(renderTeamLineup).join("");
       }
 
       if (status) status.textContent = "UFFICIALI";
 
-      se (titolo) {
-        titolo.textContent = "Formazioni " +
+      if (title) {
+        title.textContent = "Formazioni " +
           (lineupData.fixture?.home || "Lecce") +
           " - " +
           (lineupData.fixture?.away || "");
       }
 
-      se (nota) {
+      if (note) {
         note.textContent =
           "Fonte: GOAL API · Aggiornamento automatico.";
       }
 
       console.log("Formazioni ufficiali caricate.");
 
-    } catch (errore) {
-      se (stato) stato.testoContenuto = "IN ATTESA";
+    } catch (error) {
+      if (status) status.textContent = "IN ATTESA";
 
-      se (tono) {
+      if (pitch) {
         pitch.innerHTML = `
           <p class="formation-message">
             ${safe(lineupData?.message ||
@@ -622,48 +642,48 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       }
 
-      se (nota) {
+      if (note) {
         note.textContent =
           "Le formazioni saranno mostrate quando saranno pubblicate ufficialmente.";
       }
 
-      console.log("Formazioni:", messaggio di errore);
+      console.log("Formazioni:", error.message);
     }
   }
 
   // ANALISI TATTICA - PITCHAPI
 
-  funzione findStat(stats, key) {
-    const periodi = stats?.periods || [];
+  function findStat(stats, key) {
+    const periods = stats?.periods || [];
     const all = periods.find(period => period.period === "All");
 
-    se (!tutti) restituiscono null;
+    if (!all) return null;
 
-    per (const gruppo di tutti i gruppi || []) {
+    for (const group of all.groups || []) {
       const item = (group.items || []).find(
-        elemento => elemento.chiave === chiave
+        item => item.key === key
       );
 
-      se (elemento) restituisci l'elemento;
+      if (item) return item;
     }
 
-    restituisce null;
+    return null;
   }
 
-  funzione trovaTeamAvanzato(avanzato, nome) {
-    restituisci (avanzato?.teams || []).trova(
-      elemento =>
+  function findAdvancedTeam(advanced, name) {
+    return (advanced?.teams || []).find(
+      item =>
         item.team?.name?.toLowerCase() === name.toLowerCase()
     );
   }
 
-  funzione asincrona loadTacticalAnalysis() {
-    prova {
+  async function loadTacticalAnalysis() {
+    try {
       const data = await getJSON(STATS_URL);
 
-      se (data.status !== "available") {
-        genera un nuovo errore(
-          dati.messaggio || "Statistiche non disponibili"
+      if (data.status !== "available") {
+        throw new Error(
+          data.message || "Statistiche non disponibili"
         );
       }
 
@@ -671,12 +691,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const stats = data.stats;
       const advanced = data.advanced;
 
-      se (
+      if (
         !fixture?.home_team?.name ||
         !fixture?.away_team?.name ||
         !stats?.periods
       ) {
-        lancia un nuovo Errore("Formato statistiche non valido");
+        throw new Error("Formato statistiche non valido");
       }
 
       const homeName = fixture.home_team.name;
@@ -685,15 +705,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const lecceHome = homeName.toLowerCase() === "lecce";
 
       if (!lecceHome && awayName.toLowerCase() !== "lecce") {
-        lanciare un nuovo Error("La partita trovata non riguarda il Lecce");
+        throw new Error("La partita trovata non riguarda il Lecce");
       }
 
       const lecceName = lecceHome ? homeName : awayName;
       const opponent = lecceHome ? awayName : homeName;
-      const side = lecceHome ? "casa" : "fuori casa";
+      const side = lecceHome ? "home" : "away";
 
       const lecceAdvanced = findAdvancedTeam(
-        avanzato,
+        advanced,
         lecceName
       );
 
@@ -701,30 +721,30 @@ document.addEventListener("DOMContentLoaded", () => {
       const defense = lecceAdvanced?.defending;
       const territory = lecceAdvanced?.territory;
 
-      valore funzione(chiave) {
+      function value(key) {
         const item = findStat(stats, key);
-        restituisci l'elemento ? elemento[lato] : "N/D";
+        return item ? item[side] : "N/D";
       }
 
-      const possession = value("Possesso Palla");
+      const possession = value("BallPossesion");
       const shots = value("total_shots");
       const shotsOnTarget = value("ShotsOnTarget");
-      const passes = value("passaggi_accurati");
-      const angoli = valore("angoli");
-      const xg = valore("obiettivi_previsti");
+      const passes = value("accurate_passes");
+      const corners = value("corners");
+      const xg = value("expected_goals");
 
       setText(
         "analysisDefense",
-        difesa
-          ? `Interventi difensivi: ${defense.defensive_actions ?? "N/D"}. Intercetti: ${difesa.intercettazioni ?? "N/D"}. Contrasti: ${defense.tackles ?? "N/D"}. PPDA: ${difesa.ppda ?? "N/D"}.`
+        defense
+          ? `Interventi difensivi: ${defense.defensive_actions ?? "N/D"}. Intercetti: ${defense.interceptions ?? "N/D"}. Contrasti: ${defense.tackles ?? "N/D"}. PPDA: ${defense.ppda ?? "N/D"}.`
           : `Intercetti: ${value("interceptions")}. Contrasti: ${value("matchstats.headers.tackles")}.`
       );
 
       setText(
         "analysisMidfield",
-        territorio di passaggio e
-          ? `Precisione passaggi: ${passing.pass_accuracy ?? "N/D"}%. Passaggi progressivi: ${passing.progressive_passes ?? "N/D"}. Possesso: ${possesso}%. Ingressi nel terzo finale: ${territory.final_third_entries ?? "N/D"}.`
-          : `Possesso palla: ${possesso}%. Passaggi riusciti: ${passes}.`
+        passing && territory
+          ? `Precisione passaggi: ${passing.pass_accuracy ?? "N/D"}%. Passaggi progressivi: ${passing.progressive_passes ?? "N/D"}. Possesso: ${possession}%. Ingressi nel terzo finale: ${territory.final_third_entries ?? "N/D"}.`
+          : `Possesso palla: ${possession}%. Passaggi riusciti: ${passes}.`
       );
 
       setText(
@@ -733,7 +753,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       setText(
-        "analisiStatistiche",
+        "analysisStatistics",
         `${lecceName} ${fixture.score_home ?? "?"} - ${fixture.score_away ?? "?"} ${opponent}. Possesso: ${possession}%. Tiri: ${shots}. xG: ${xg}.`
       );
 
@@ -744,8 +764,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       console.log("Analisi tattica caricata:", fixture, data);
 
-    } catch (errore) {
-      console.error("Errore analisi tattica:", errore);
+    } catch (error) {
+      console.error("Errore analisi tattica:", error);
 
       setText(
         "tacticalAnalysisNote",
@@ -764,4 +784,4 @@ document.addEventListener("DOMContentLoaded", () => {
   // AGGIORNAMENTI PERIODICI
 
   setInterval(loadNews, 5 * 60 * 1000);
-  setInterval(loadM
+  se
