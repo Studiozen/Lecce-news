@@ -1489,3 +1489,50 @@ a:focus-visible {
     padding: 18px;
   }
 }
+
+/* MARCATORI - GRAFICA ORDINATA */
+
+.match-entry {
+  border-bottom: 1px solid var(--border);
+}
+
+.match-scorers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 20px 15px;
+  background: #f7f5f4;
+  border-top: 1px solid var(--border);
+}
+
+.match-scorers strong {
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.match-scorers p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 0;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.match-scorers p span {
+  display: inline-block;
+}
+
+@media (max-width: 600px) {
+  .match-scorers {
+    padding: 11px 14px;
+  }
+
+  .match-scorers p {
+    font-size: 12px;
+    gap: 3px 9px;
+  }
+}
