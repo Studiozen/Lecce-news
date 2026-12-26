@@ -1270,3 +1270,222 @@ a:focus-visible {
     padding: 12px;
   }
 }
+
+/* =====================================
+   LECCE NEWS - FORMAZIONI E ANALISI
+===================================== */
+
+/* Pannello formazioni */
+.formation-panel {
+  background: var(--light);
+  border: 1px solid var(--border);
+  margin-top: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.formation-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 22px;
+  background: var(--dark);
+  color: white;
+  border-bottom: 4px solid var(--yellow);
+}
+
+.formation-title h3 {
+  color: white;
+  font-size: 19px;
+  font-weight: 900;
+  margin: 0;
+}
+
+#formationStatus {
+  background: var(--yellow);
+  color: var(--dark);
+  padding: 7px 12px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+/* Campo da calcio */
+.pitch {
+  position: relative;
+  min-height: 320px;
+  padding: 35px 20px;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    0deg,
+    #176b3a 0px,
+    #176b3a 55px,
+    #1b7742 55px,
+    #1b7742 110px
+  );
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.pitch-line {
+  position: absolute;
+  inset: 12px;
+  border: 2px solid rgba(255,255,255,.65);
+  pointer-events: none;
+}
+
+.pitch-circle {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border: 2px solid rgba(255,255,255,.65);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.pitch .formation-message {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+  padding: 15px 20px;
+  background: rgba(0,0,0,.65);
+  color: white;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#formationPitch .pitch-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+#formationPitch .pitch-row span {
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+  text-shadow: 0 2px 4px #000;
+  text-align: center;
+}
+
+/* Squadre e giocatori */
+.lineup-team {
+  padding: 20px;
+  background: var(--light);
+  color: var(--dark);
+  border-top: 1px solid var(--border);
+}
+
+.lineup-team h4 {
+  color: var(--red);
+  font-size: 16px;
+  font-weight: 900;
+  margin-bottom: 14px;
+}
+
+.formation-message {
+  padding: 18px;
+  color: var(--gray);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#formationNote,
+#tacticalAnalysisNote {
+  padding: 15px 18px;
+  margin-top: 12px;
+  background: var(--light);
+  border-left: 4px solid var(--yellow);
+  color: var(--gray);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Analisi tattica */
+#analisi-tattica {
+  scroll-margin-top: 90px;
+}
+
+#analisi-tattica .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 25px;
+}
+
+#analisi-tattica .feature-card {
+  background: var(--light);
+  border: 1px solid var(--border);
+  border-bottom: 4px solid var(--red);
+  padding: 24px;
+  transition: transform .25s, box-shadow .25s;
+}
+
+#analisi-tattica .feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0,0,0,.10);
+}
+
+#analisi-tattica .feature-card h3 {
+  color: var(--red);
+  font-size: 16px;
+  font-weight: 900;
+  margin: 12px 0;
+}
+
+#analisi-tattica .feature-card p {
+  color: var(--gray);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+#analisi-tattica .feature-icon {
+  font-size: 27px;
+}
+
+/* Adattamento smartphone */
+@media (max-width: 700px) {
+  .formation-title {
+    padding: 15px;
+  }
+
+  .formation-title h3 {
+    font-size: 16px;
+  }
+
+  .pitch {
+    min-height: 270px;
+    padding: 20px 10px;
+  }
+
+  #formationPitch .pitch-row {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  #formationPitch .pitch-row span {
+    font-size: 10px;
+  }
+
+  #analisi-tattica .feature-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #analisi-tattica .feature-card {
+    padding: 18px;
+  }
+}
