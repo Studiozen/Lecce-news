@@ -1148,3 +1148,125 @@ a:focus-visible {
     animation-duration: .01ms !important;
   }
 }
+
+/* =====================================
+   LECCE NEWS - CONTENUTI DINAMICI
+===================================== */
+
+/* Notizie caricate automaticamente */
+
+.news-grid > .data-note {
+  grid-column: 1 / -1;
+  background: var(--light);
+  padding: 25px;
+  border-left: 4px solid var(--yellow);
+}
+
+.news-image-placeholder {
+  min-height: 225px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--red2), var(--dark));
+  color: var(--yellow);
+  font-size: 35px;
+  font-weight: 900;
+}
+
+.news-card .news-body {
+  min-width: 0;
+}
+
+.news-card h3 {
+  overflow-wrap: anywhere;
+}
+
+/* Partite dinamiche */
+
+.match-group-title {
+  padding: 13px 20px;
+  background: var(--light);
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+}
+
+.match-entry {
+  border-bottom: 1px solid var(--border);
+}
+
+.match-entry:last-child {
+  border-bottom: 0;
+}
+
+.match-entry .match-row {
+  transition: background .2s;
+}
+
+.match-entry .match-row:hover {
+  background: var(--light);
+}
+
+.match-lineup-btn {
+  display: inline-block;
+  margin: 0 0 15px;
+  padding: 9px 14px;
+  border: 0;
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.match-lineup-btn:hover {
+  background: var(--red2);
+}
+
+/* Formazioni dinamiche */
+
+.lineup-team {
+  padding: 15px;
+  color: var(--dark);
+  background: var(--light);
+  border-top: 1px solid var(--border);
+}
+
+.lineup-team h4 {
+  color: var(--red);
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.formation-message {
+  padding: 18px;
+  color: var(--gray);
+  text-align: center;
+  font-size: 12px;
+}
+
+#formationPitch .pitch-row {
+  min-height: 40px;
+  align-items: center;
+}
+
+#formationPitch .pitch-row span {
+  text-align: center;
+}
+
+/* Smartphone */
+
+@media (max-width: 700px) {
+  .news-grid > .data-note {
+    grid-column: 1;
+  }
+
+  .match-lineup-btn {
+    margin-left: 10px;
+  }
+
+  .lineup-team {
+    padding: 12px;
+  }
+}
