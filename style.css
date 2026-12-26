@@ -750,9 +750,10 @@ img {
   align-items: center;
 }
 
-.market-card {
-  background: white;
-  border: 1px solid var(--border);
+.market-card img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 .market-card img {
