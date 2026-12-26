@@ -1,3 +1,4 @@
+
 name: Calendario e risultati automatici Lecce
 
 on:
@@ -15,6 +16,8 @@ jobs:
     steps:
       - name: Scarica repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Configura Python
         uses: actions/setup-python@v5
@@ -158,22 +161,23 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "Calendario già aggiornato."
-          else
-            git commit -m "Aggiorna risultati Lecce"
-
-for tentativo in 1 2 3; do
-  git fetch origin main
-  git rebase origin/main
-
-  if git push origin HEAD:main; then
-    echo "Calendario pubblicato correttamente."
-    exit 0
-  fi
-
-  echo "Nuovo tentativo: $tentativo"
-  sleep 2
-done
-
-echo "Errore: impossibile pubblicare il calendario."
-exit 1
+            exit 0
           fi
+
+          git commit -m "Aggiorna risultati Lecce"
+
+          for tentativo in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+
+            if git push origin HEAD:main; then
+              echo "Calendario pubblicato correttamente."
+              exit 0
+            fi
+
+            echo "Nuovo tentativo: $tentativo"
+            sleep 2
+          done
+
+          echo "Errore: impossibile pubblicare il calendario."
+          exit 1
