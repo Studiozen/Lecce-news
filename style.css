@@ -1536,3 +1536,81 @@ a:focus-visible {
     gap: 3px 9px;
   }
 }
+
+/* =====================================
+   MARCATORI DIVISI PER SQUADRA
+===================================== */
+
+.match-scorers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 14px 20px;
+  background: #f7f5f4;
+  border-top: 1px solid var(--border);
+}
+
+.scorers-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: #333;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.scorers-column > strong {
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  margin-bottom: 3px;
+}
+
+.scorers-home {
+  text-align: left;
+  align-items: flex-start;
+}
+
+.scorers-away {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.scorer-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.scorers-away .scorer-item {
+  justify-content: flex-end;
+}
+
+.scorer-item small {
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.no-scorer {
+  color: #999;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .match-scorers {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .scorers-column {
+    font-size: 11px;
+  }
+
+  .scorer-item small {
+    font-size: 10px;
+  }
+}
