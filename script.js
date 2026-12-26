@@ -227,51 +227,78 @@ document.addEventListener("DOMContentLoaded", () => {
   // MARCATORI PITCHAPI - GRAFICA ORIGINALE
 
   function getMatchScorers(match) {
-    if (!eventsData || !Array.isArray(eventsData.matches)) {
-      return "";
-    }
+  if (!eventsData || !Array.isArray(eventsData.matches)) {
+    return "";
+  }
 
-    // Ricerca tramite data per gestire Inter/Internazionale.
-    const eventMatch = eventsData.matches.find(item =>
-      item.date === match.date
+  const eventMatch = eventsData.matches.find(item =>
+    item.date === match.date
+  );
+
+  if (!eventMatch || !Array.isArray(eventMatch.events)) {
+    return "";
+  }
+
+  const goals = eventMatch.events
+    .filter(event =>
+      event.event_type === "goal" &&
+      event.player?.name
+    )
+    .sort((a, b) =>
+      Number(a.minute || 0) - Number(b.minute || 0)
     );
 
-    if (!eventMatch || !Array.isArray(eventMatch.events)) {
-      return "";
-    }
+  if (!goals.length) return "";
 
-    const goals = eventMatch.events
-      .filter(event =>
-        event.event_type === "goal" &&
-        event.player?.name
-      )
-      .sort((a, b) =>
-        Number(a.minute || 0) - Number(b.minute || 0)
-      );
-
-    if (!goals.length) return "";
-
-    const scorers = goals.map(goal => {
-      const minute = goal.minute_added
-        ? `${goal.minute}+${goal.minute_added}'`
-        : `${goal.minute}'`;
-
-      const extra = [
-        goal.is_own_goal ? " (autogol)" : "",
-        goal.is_penalty ? " (rigore)" : ""
-      ].join("");
-
-      return `${safe(goal.player.name)} ${safe(minute)}${safe(extra)}`;
-    }).join(" · ");
+  function renderScorers(teamId, teamName, position) {
+    const teamGoals = goals.filter(goal =>
+      String(goal.team_id) === String(teamId)
+    );
 
     return `
-      <div class="match-scorers">
-        <strong>MARCATORI</strong>
-        <p>${scorers}</p>
+      <div class="scorers-column ${position}">
+        <strong>${safe(teamName)}</strong>
+
+        ${
+          teamGoals.length
+            ? teamGoals.map(goal => {
+                const minute = goal.minute_added
+                  ? `${goal.minute}+${goal.minute_added}'`
+                  : `${goal.minute}'`;
+
+                const extra =
+                  (goal.is_own_goal ? " (autogol)" : "") +
+                  (goal.is_penalty ? " (rigore)" : "");
+
+                return `
+                  <div class="scorer-item">
+                    <span>${safe(goal.player.name)}</span>
+                    <small>${safe(minute + extra)}</small>
+                  </div>
+                `;
+              }).join("")
+            : `<span class="no-scorer">Nessun marcatore</span>`
+        }
       </div>
     `;
   }
 
+  return `
+    <div class="match-scorers">
+      ${renderScorers(
+        eventMatch.home_team_id,
+        match.home,
+        "scorers-home"
+      )}
+
+      ${renderScorers(
+        eventMatch.away_team_id,
+        match.away,
+        "scorers-away"
+      )}
+    </div>
+  `;
+  }
   // CALENDARIO E RISULTATI API NINJAS
 
   function matchHTML(match, isNextMatch = false) {
