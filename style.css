@@ -1,1145 +1,139 @@
 
-:root {
-  --red: #a90f32;
-  --red-dark: #780b25;
-  --yellow: #f5c400;
-  --black: #111216;
-  --dark: #1b1c21;
-  --white: #ffffff;
-  --gray: #777982;
-  --light: #f4f4f6;
-  --border: #e8e8eb;
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  color: var(--black);
-  background: var(--white);
-  line-height: 1.6;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-img {
-  display: block;
-  width: 100%;
-  object-fit: cover;
-}
-
-/* BARRA SUPERIORE */
-
-.topline {
-  background: var(--black);
-  color: white;
-  padding: 8px 5%;
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-/* HEADER */
-
-.site-header {
-  min-height: 86px;
-  background: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 5%;
-  border-bottom: 4px solid var(--yellow);
-  position: relative;
-  z-index: 10;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.crest {
-  width: 52px;
-  height: 62px;
-  background: var(--red);
-  color: var(--yellow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 900;
-  clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
-}
-
-.brand b {
-  display: block;
-  font-size: 27px;
-  line-height: 1;
-  letter-spacing: 2px;
-}
-
-.brand small {
-  display: block;
-  color: var(--red);
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 5px;
-}
-
-.site-header nav {
-  display: flex;
-  align-items: center;
-  gap: 27px;
-}
-
-.site-header nav a {
-  font-size: 12px;
-  font-weight: 900;
-  transition: color .2s;
-}
-
-.site-header nav a:hover {
-  color: var(--red);
-}
-
-.live-dot {
-  color: var(--red);
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.menu-toggle {
-  display: none;
-  border: 0;
-  background: var(--red);
-  color: white;
-  padding: 9px 13px;
-  font-size: 22px;
-  border-radius: 5px;
-}
-
-/* COPERTINA */
-
-.hero {
-  min-height: 440px;
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  background: var(--black);
-  color: white;
-  overflow: hidden;
-}
-
-.hero-copy {
-  padding: 75px 8%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-.eyebrow {
-  color: var(--red);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-.hero .eyebrow {
-  color: var(--yellow);
-}
-
-.hero h1 {
-  font-size: clamp(38px, 5vw, 65px);
-  line-height: 1.05;
-  font-weight: 900;
-  margin-bottom: 20px;
-}
-
-.hero-copy > p:not(.eyebrow) {
-  color: #ddd;
-  max-width: 430px;
-  margin-bottom: 25px;
-}
-
-.cta {
-  background: var(--yellow);
-  color: var(--black);
-  padding: 13px 22px;
-  font-size: 12px;
-  font-weight: 900;
-  border-radius: 3px;
-  transition: .2s;
-}
-
-.cta:hover {
-  background: white;
-  transform: translateY(-2px);
-}
-
-.hero-art {
-  min-height: 440px;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-art img {
-  height: 100%;
-  min-height: 440px;
-  object-position: center;
-}
-
-.hero-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(17,18,22,.35), transparent);
-}
-
-/* TICKER */
-
-.ticker {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  padding: 15px 5%;
-  background: var(--yellow);
-  font-size: 13px;
-}
-
-.ticker strong {
-  background: var(--red);
-  color: white;
-  padding: 6px 12px;
-  font-size: 11px;
-}
-
-/* SEZIONI */
-
-.section-block {
-  padding: 65px 5%;
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 15px;
-  margin-bottom: 30px;
-}
-
-.section-heading h2,
-.two-col h2,
-.prediction h2 {
-  font-size: clamp(27px, 3vw, 38px);
-  line-height: 1.15;
-  font-weight: 900;
-}
-
-.section-note {
-  color: var(--gray);
-  font-size: 12px;
-}
-
-/* ULTIME NOTIZIE */
+/* ===== LECCE NEWS - NUOVA GRAFICA NOTIZIE ===== */
 
 .news-layout {
   display: grid;
-  grid-template-columns: 1.15fr .85fr;
-  gap: 25px;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 20px;
+  align-items: start;
 }
 
 .feature-card,
 .mini-news {
-  background: white;
-  border: 1px solid var(--border);
+  border: 1px solid #e8e8eb;
+  border-radius: 12px;
   overflow: hidden;
-  border-radius: 8px;
-  box-shadow: 0 5px 20px rgba(0,0,0,.06);
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(0,0,0,.05);
+  transition: transform .2s, box-shadow .2s;
 }
 
-.feature-image {
-  height: 340px;
-  position: relative;
-  overflow: hidden;
+.feature-card:hover,
+.mini-news:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0,0,0,.09);
 }
 
-.feature-image img {
-  height: 100%;
-  transition: transform .4s;
+.feature-card > img {
+  width: 100%;
+  height: 245px;
+  object-fit: cover;
 }
 
-.feature-card:hover .feature-image img {
-  transform: scale(1.04);
+.feature-card .card-content {
+  padding: 22px;
 }
 
-.feature-image small {
-  position: absolute;
-  left: 18px;
-  bottom: 18px;
-  background: var(--yellow);
-  color: var(--black);
-  padding: 7px 12px;
-  font-weight: 900;
-  font-size: 10px;
-}
-
-.card-content {
-  padding: 24px;
-}
-
-.category {
-  color: var(--red);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-}
-
-.card-content h3 {
-  font-size: 25px;
+.feature-card h3 {
+  font-size: 27px;
   line-height: 1.2;
-  margin: 10px 0;
+  margin: 9px 0;
 }
 
-.card-content p,
-.mini-news p {
-  color: var(--gray);
-  font-size: 14px;
-}
-
-.muted {
-  display: block;
-  margin-top: 12px;
-  font-size: 11px;
-  color: var(--gray);
+.feature-card p {
+  color: #555;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .news-list {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 13px;
 }
 
 .mini-news {
   display: grid;
-  grid-template-columns: 145px 1fr;
-  align-items: stretch;
-  min-height: 160px;
+  grid-template-columns: 115px 1fr;
+  min-height: 145px;
 }
 
-.mini-news:not(:has(img)) {
+.mini-news:not(:has(> img)) {
   grid-template-columns: 1fr;
 }
 
-.mini-news img {
+.mini-news > img {
   height: 100%;
-  min-height: 160px;
+  min-height: 145px;
+  object-fit: cover;
 }
 
-.mini-news > div {
-  padding: 17px;
+.mini-news .card-content {
+  padding: 13px 15px;
 }
 
 .mini-news h3 {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.3;
-  margin: 7px 0;
+  margin: 6px 0;
 }
 
-/* PARTITE E RISULTATI */
-
-.score-section {
-  background: var(--black);
-  color: white;
-  padding: 70px 5%;
-}
-
-.light h2 {
-  color: white;
-}
-
-.light .section-note {
-  color: #bbb;
-}
-
-.match-card {
-  background: linear-gradient(145deg, #292b32, #1b1c21);
-  border: 1px solid #41434b;
-  border-top: 4px solid var(--yellow);
-  border-radius: 12px;
-  padding: 32px;
-  max-width: 900px;
-  margin: auto;
-  box-shadow: 0 12px 35px rgba(0,0,0,.25);
-}
-
-.match-label {
-  text-align: center;
-  color: var(--yellow);
+.mini-news p {
+  color: #626873;
   font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
+  line-height: 1.5;
 }
 
-.teams {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 35px 0;
-  gap: 15px;
-}
-
-.team {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 900;
-}
-
-.team-badge {
-  width: 68px;
-  height: 68px;
-  display: grid;
-  place-items: center;
-  background: var(--red);
-  color: var(--yellow);
-  font-size: 20px;
-  font-weight: 900;
-  border-radius: 50%;
-  border: 3px solid var(--yellow);
-}
-
-.opponent {
-  background: #555;
-  color: white;
-  border-color: #888;
-}
-
-.score {
-  font-size: 38px;
-  font-weight: 900;
-  color: var(--yellow);
-}
-
-.match-foot {
-  text-align: center;
-  color: #bbb;
-  font-size: 13px;
-}
-
-/* PROSSIME GIORNATE E RISULTATI */
-
-.match-history {
-  max-width: 1000px;
-  margin: 38px auto 0;
-  padding: 25px;
-  background: #1b1c21;
-  border: 1px solid #393b43;
-  border-radius: 12px;
-}
-
-.match-history h3 {
-  color: var(--yellow);
-  font-size: 22px;
-  font-weight: 900;
-  margin-bottom: 20px;
-  padding-bottom: 13px;
-  border-bottom: 1px solid #41434b;
-}
-
-.match-history .match-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  text-align: left;
-  color: white;
-  background: #292b32;
-  border: 1px solid #393b43;
-  border-left: 5px solid var(--red);
-  border-radius: 8px;
-  padding: 16px 18px;
-  margin: 11px 0;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background .2s, transform .2s;
-}
-
-.match-history .match-foot:hover {
-  background: #353740;
-  transform: translateX(3px);
-}
-
-.match-history .result-row {
-  border-left-color: var(--yellow);
-  font-weight: 900;
-}
-
-.match-history .upcoming-row {
-  border-left-color: var(--red);
-}
-
-#resultsList .match-foot {
-  color: white;
-}
-
-#matchList .match-foot {
-  color: #eee;
-}
-
-/* SQUADRA E MERCATO */
-
-.two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 50px;
-}
-
-.intro {
-  color: var(--gray);
-  margin: 15px 0 25px;
-  font-size: 14px;
-}
-
-.placeholder-panel {
-  background: var(--light);
-  padding: 30px;
-  border-left: 5px solid var(--red);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.big-icon {
-  font-size: 35px;
-}
-
-.placeholder-panel small,
-.market-row small {
-  color: var(--gray);
-  display: block;
+.news-read-more {
+  display: inline-block;
+  color: #a90f32;
   font-size: 12px;
+  font-weight: bold;
+  margin-top: 9px;
 }
 
-.market-row {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border);
+.news-read-more:hover {
+  text-decoration: underline;
 }
 
-.status {
-  min-width: 115px;
-  text-align: center;
-  font-size: 9px;
-  font-weight: 900;
-  padding: 7px;
-  border-radius: 3px;
-}
-
-.rumor {
-  color: #805800;
-  background: #fff0bd;
-}
-
-.official {
-  color: #126d3b;
-  background: #d8f5e4;
-}
-
-/* ANALISI */
-
-.prediction {
-  background: var(--red-dark);
-  color: white;
-  padding: 60px 5%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 35px;
-}
-
-.prediction .eyebrow {
-  color: var(--yellow);
-}
-
-.prediction p:not(.eyebrow) {
-  color: #f0dfe4;
-  margin-top: 15px;
-  max-width: 500px;
-}
-
-.prediction-box {
-  background: white;
-  color: var(--black);
-  padding: 28px;
-  border-radius: 7px;
-  border-left: 5px solid var(--yellow);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.prediction-box span {
-  color: var(--red);
+.muted {
   font-size: 10px;
-  font-weight: 900;
+  color: #858585;
 }
-
-.prediction-box small {
-  color: var(--gray);
-}
-
-/* VIDEO */
-
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.video-placeholder {
-  background: var(--black);
-  color: white;
-  min-height: 190px;
-  padding: 25px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 7px;
-  border-bottom: 4px solid var(--yellow);
-  border-radius: 6px;
-}
-
-.video-placeholder span {
-  font-size: 35px;
-  color: var(--yellow);
-}
-
-.video-placeholder small {
-  color: #bbb;
-}
-
-/* FOOTER */
-
-footer {
-  background: var(--black);
-  color: white;
-  padding: 45px 5%;
-  text-align: center;
-}
-
-.footer-brand {
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
-footer p {
-  color: #bbb;
-  font-size: 13px;
-  margin-bottom: 15px;
-}
-
-footer > small {
-  color: #888;
-  font-size: 11px;
-}
-
-/* TABLET */
 
 @media (max-width: 900px) {
-  .site-header nav {
-    gap: 13px;
-  }
-
-  .site-header nav a {
-    font-size: 10px;
-  }
-
   .news-layout {
     grid-template-columns: 1fr;
   }
-
-  .two-col {
-    gap: 30px;
-  }
 }
 
-/* SMARTPHONE */
-
 @media (max-width: 650px) {
-  .topline {
-    font-size: 9px;
-    padding: 8px 4%;
+  .feature-card > img {
+    height: 205px;
   }
 
-  .site-header {
-    padding: 12px 4%;
-    min-height: 75px;
+  .feature-card .card-content {
+    padding: 17px;
   }
 
-  .crest {
-    width: 43px;
-    height: 52px;
-  }
-
-  .brand b {
+  .feature-card h3 {
     font-size: 22px;
   }
 
-  .brand small {
-    font-size: 11px;
-  }
-
-  .menu-toggle {
-    display: block;
-  }
-
-  .site-header nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: white;
-    padding: 20px;
-    flex-direction: column;
-    align-items: stretch;
-    box-shadow: 0 8px 15px rgba(0,0,0,.12);
-  }
-
-  .site-header nav.open {
-    display: flex;
-  }
-
-  .site-header nav a {
-    font-size: 13px;
-    padding: 8px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .live-dot {
-    display: none;
-  }
-
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-copy {
-    padding: 45px 7%;
-  }
-
-  .hero-art,
-  .hero-art img {
-    min-height: 230px;
-    height: 230px;
-  }
-
-  .ticker {
-    align-items: flex-start;
-    font-size: 11px;
-    padding: 12px 4%;
-  }
-
-  .section-block,
-  .score-section {
-    padding: 45px 4%;
-  }
-
-  .section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .feature-image {
-    height: 230px;
-  }
-
-  .card-content {
-    padding: 18px;
-  }
-
-  .card-content h3 {
-    font-size: 21px;
-  }
-
   .mini-news {
-    grid-template-columns: 115px 1fr;
+    grid-template-columns: 100px 1fr;
+    min-height: 135px;
   }
 
-  .mini-news:not(:has(img)) {
-    grid-template-columns: 1fr;
+  .mini-news > img {
+    min-height: 135px;
   }
 
-  .mini-news img {
-    min-height: 145px;
-  }
-
-  .mini-news > div {
-    padding: 12px;
+  .mini-news .card-content {
+    padding: 10px 12px;
   }
 
   .mini-news h3 {
-    font-size: 15px;
-  }
-
-  .mini-news p {
-    font-size: 12px;
-  }
-
-  .two-col,
-  .prediction {
-    grid-template-columns: 1fr;
-  }
-
-  .prediction {
-    padding: 45px 4%;
-  }
-
-  .video-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .match-card {
-    padding: 20px 10px;
-  }
-
-  .teams {
-    gap: 8px;
-  }
-
-  .score {
-    font-size: 25px;
-  }
-
-  .team {
-    font-size: 11px;
-  }
-
-  .team-badge {
-    width: 48px;
-    height: 48px;
-  }
-
-  .match-history {
-    padding: 17px 10px;
-    margin-top: 25px;
-  }
-
-  .match-history h3 {
-    font-size: 18px;
-  }
-
-  .match-history .match-foot {
-    font-size: 12px;
-    padding: 13px 10px;
-    line-height: 1.5;
-  }
-
-  .market-row {
-    align-items: flex-start;
-  }
-}
-/* ===== GRAFICA FORMAZIONI LECCE ===== */
-
-.lineups-wrap {
-  margin-top: 25px;
-  background: #17191e;
-  color: white;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid #343740;
-}
-
-.lineups-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 22px;
-  background: linear-gradient(120deg, #780b25, #a90f32);
-}
-
-.lineups-kicker {
-  color: #f5c400;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 1.5px;
-}
-
-.lineups-top h3 {
-  font-size: 22px;
-  margin-top: 5px;
-}
-
-.lineups-state {
-  background: #292b32;
-  color: #f5c400;
-  padding: 7px 12px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: bold;
-}
-
-.state-live {
-  background: #d8f5e4;
-  color: #126d3b;
-}
-
-.lineups-fixture {
-  text-align: center;
-  padding: 16px;
-  color: #f5c400;
-  font-weight: bold;
-}
-
-.lineups-teams {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  padding: 18px;
-}
-
-.team-lineup {
-  background: #202229;
-  border: 1px solid #393b43;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.team-lineup-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px;
-}
-
-.team-lineup-head h4 {
-  font-size: 19px;
-}
-
-.team-lineup-head span {
-  color: #f5c400;
-  font-size: 12px;
-}
-
-.football-pitch {
-  position: relative;
-  min-height: 390px;
-  padding: 28px 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  gap: 20px;
-  background: repeating-linear-gradient(
-    0deg,
-    #176b3a 0,
-    #176b3a 48px,
-    #1c7842 48px,
-    #1c7842 96px
-  );
-  border: 2px solid white;
-  margin: 0 12px;
-  border-radius: 5px;
-}
-
-.pitch-lines {
-  position: absolute;
-  inset: 0;
-  border: 1px solid #ffffff99;
-  pointer-events: none;
-}
-
-.center-line {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  border-top: 1px solid white;
-}
-
-.center-circle {
-  position: absolute;
-  width: 90px;
-  height: 90px;
-  border: 1px solid white;
-  border-radius: 50%;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.goal {
-  position: absolute;
-  left: 35%;
-  width: 30%;
-  height: 8%;
-  border: 1px solid white;
-}
-
-.goal-top {
-  top: 0;
-  border-top: 0;
-}
-
-.goal-bottom {
-  bottom: 0;
-  border-bottom: 0;
-}
-
-.pitch-row {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  gap: 5px;
-}
-
-.lineup-player {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  max-width: 85px;
-  text-align: center;
-}
-
-.shirt {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border: 2px solid white;
-  border-radius: 8px;
-  font-weight: 900;
-  font-size: 11px;
-}
-
-.shirt-lecce {
-  background: repeating-linear-gradient(
-    90deg,
-    #a90f32 0,
-    #a90f32 7px,
-    white 7px,
-    white 13px
-  );
-  color: black;
-}
-
-.shirt-away {
-  background: #eee;
-  color: #111;
-}
-
-.player-name {
-  font-size: 10px;
-  font-weight: bold;
-  color: white;
-  overflow-wrap: anywhere;
-}
-
-.bench {
-  padding: 18px;
-}
-
-.bench h5 {
-  color: #f5c400;
-  font-size: 15px;
-  margin-bottom: 13px;
-}
-
-.bench-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
-}
-
-.bench-list .lineup-player {
-  flex-direction: row;
-  align-items: center;
-  max-width: none;
-  background: #2b2e36;
-  padding: 8px;
-  border-radius: 7px;
-  text-align: left;
-}
-
-.bench-list .player-name {
-  font-size: 11px;
-}
-
-.coach-name {
-  padding: 0 18px 18px;
-  color: #ccc;
-  font-size: 12px;
-}
-
-.lineups-empty {
-  background: #252830;
-  color: white;
-  padding: 28px 18px;
-  text-align: center;
-  border-radius: 8px;
-}
-
-.lineups-empty span {
-  display: block;
-  color: #bbb;
-  margin-top: 8px;
-}
-
-.lineups-updated {
-  padding: 12px 18px;
-  color: #999;
-  font-size: 10px;
-  text-align: right;
-}
-
-@media (min-width: 1000px) {
-  .lineups-teams {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 650px) {
-  .lineups-top {
-    padding: 16px;
-  }
-
-  .lineups-top h3 {
-    font-size: 18px;
-  }
-
-  .football-pitch {
-    min-height: 350px;
-    gap: 16px;
-  }
-
-  .player-name {
-    font-size: 9px;
-  }
-
-  .bench-list {
-    grid-template-columns: 1fr 1fr;
+    font-size: 14px;
   }
 }
