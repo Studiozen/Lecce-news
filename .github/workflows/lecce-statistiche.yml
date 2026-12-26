@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Recupera statistiche PitchAPI
+      - name: Recupera statistiche ed eventi
         env:
           PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
         run: |
@@ -39,11 +39,10 @@ jobs:
           from datetime import datetime, timezone
 
           KEY = os.environ.get("PITCHAPI_KEY")
+          BASE = "https://api.pitchapi.dev/v1"
 
           if not KEY:
               raise RuntimeError("Secret PITCHAPI_KEY mancante")
-
-          BASE = "https://api.pitchapi.dev/v1"
 
           def api_get(path):
               request = urllib.request.Request(
@@ -54,34 +53,22 @@ jobs:
                   }
               )
 
-              with urllib.request.urlopen(
-                  request, timeout=30
-              ) as response:
-                  payload = json.loads(
-                      response.read().decode("utf-8")
-                  )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
 
               if "error" in payload:
-                  raise RuntimeError(
-                      str(payload["error"])
-                  )
+                  raise RuntimeError(str(payload["error"]))
 
               if "data" not in payload:
-                  raise RuntimeError(
-                      "Risposta PitchAPI senza campo data"
-                  )
+                  raise RuntimeError("Risposta API non valida")
 
               return payload["data"]
 
-          def get_list(data):
+          def get_matches(data):
               if isinstance(data, list):
                   return data
-
               if isinstance(data, dict):
-                  for key in ("matches", "fixtures", "results"):
-                      if isinstance(data.get(key), list):
-                          return data[key]
-
+                  return data.get("matches", [])
               return []
 
           def team_name(value):
@@ -101,128 +88,139 @@ jobs:
           recent = calendar.get("recentResults", [])
 
           if not recent:
-              raise RuntimeError(
-                  "Non ci sono ancora risultati del Lecce"
-              )
+              raise RuntimeError("Nessun risultato disponibile")
 
-          # Cerca prima la partita più recente del calendario
-          match_id = None
-          selected = None
+          events_output = {
+              "updatedAt": datetime.now(timezone.utc).isoformat(),
+              "source": "PitchAPI",
+              "status": "available",
+              "matches": []
+          }
+
+          latest_stats = None
 
           for result in recent:
               date = result.get("date")
-
               if not date:
                   continue
 
               encoded_date = urllib.parse.quote(date, safe="")
-              matches = get_list(
+              matches = get_matches(
                   api_get(f"/date/{encoded_date}")
               )
 
+              selected = None
+
               for match in matches:
-                  home = team_name(
-                      match.get("home_team")
-                      or match.get("homeTeam")
-                  )
+                  home = team_name(match.get("home_team"))
+                  away = team_name(match.get("away_team"))
 
-                  away = team_name(
-                      match.get("away_team")
-                      or match.get("awayTeam")
-                  )
-
-                  if "lecce" not in (
-                      home + " " + away
-                  ).lower():
-                      continue
-
-                  candidate_id = match.get("id")
-
-                  if candidate_id:
+                  if (
+                      "lecce" in (home + " " + away).lower()
+                      and match.get("status") == "finished"
+                  ):
                       selected = match
-                      match_id = candidate_id
                       break
 
-              if match_id:
-                  break
+              if not selected:
+                  print("Partita non trovata:", date)
+                  continue
 
-          output = {
-              "updatedAt": datetime.now(
-                  timezone.utc
-              ).isoformat(),
-              "source": "PitchAPI",
-              "status": "pending",
-              "message": "",
-              "fixture": None,
-              "stats": None,
-              "advanced": None
-          }
+              match_id = selected.get("id")
+              if not match_id:
+                  continue
 
-          if not match_id:
-              output["message"] = (
-                  "Partita Lecce non trovata su PitchAPI."
-              )
-          else:
-              summary = api_get(
-                  "/matches/" + urllib.parse.quote(
-                      str(match_id), safe=""
-                  )
-              )
-
-              stats = api_get(
-                  "/matches/" + urllib.parse.quote(
-                      str(match_id), safe=""
-                  ) + "/stats"
-              )
+              encoded_id = urllib.parse.quote(str(match_id), safe="")
 
               try:
-                  advanced = api_get(
-                      "/matches/" + urllib.parse.quote(
-                          str(match_id), safe=""
-                      ) + "/advanced"
+                  events_data = api_get(
+                      f"/matches/{encoded_id}/events"
                   )
+
+                  events = (
+                      events_data.get("events", [])
+                      if isinstance(events_data, dict)
+                      else events_data if isinstance(events_data, list)
+                      else []
+                  )
+
+                  events_output["matches"].append({
+                      "id": match_id,
+                      "date": date,
+                      "home": team_name(selected.get("home_team")),
+                      "away": team_name(selected.get("away_team")),
+                      "score_home": selected.get("score_home"),
+                      "score_away": selected.get("score_away"),
+                      "events": events,
+                      "eventsAvailable": True
+                  })
+
+                  print("Eventi recuperati:", date, len(events))
+
+                  if latest_stats is None:
+                      summary = api_get(f"/matches/{encoded_id}")
+                      stats = api_get(f"/matches/{encoded_id}/stats")
+
+                      try:
+                          advanced = api_get(
+                              f"/matches/{encoded_id}/advanced"
+                          )
+                      except Exception as error:
+                          advanced = {
+                              "unavailable": True,
+                              "message": str(error)
+                          }
+
+                      latest_stats = {
+                          "updatedAt": datetime.now(timezone.utc).isoformat(),
+                          "source": "PitchAPI",
+                          "status": "available",
+                          "message": "Dati recuperati da PitchAPI.",
+                          "fixture": summary,
+                          "stats": stats,
+                          "advanced": advanced
+                      }
+
               except Exception as error:
-                  advanced = {
-                      "unavailable": True,
-                      "message": str(error)
-                  }
+                  print("Errore eventi", date, str(error))
 
-              output["fixture"] = summary
-              output["stats"] = stats
-              output["advanced"] = advanced
+                  events_output["matches"].append({
+                      "id": match_id,
+                      "date": date,
+                      "home": team_name(selected.get("home_team")),
+                      "away": team_name(selected.get("away_team")),
+                      "score_home": selected.get("score_home"),
+                      "score_away": selected.get("score_away"),
+                      "events": [],
+                      "eventsAvailable": False,
+                      "message": "Eventi non disponibili"
+                  })
 
-              output["status"] = "available"
-              output["message"] = (
-                  "Dati recuperati da PitchAPI."
+          if latest_stats:
+              Path("data/lecce-statistiche.json").write_text(
+                  json.dumps(latest_stats, ensure_ascii=False, indent=2) + "\n",
+                  encoding="utf-8"
               )
 
-          path = Path("data/lecce-statistiche.json")
-          path.parent.mkdir(parents=True, exist_ok=True)
-
-          path.write_text(
-              json.dumps(
-                  output,
-                  ensure_ascii=False,
-                  indent=2
-              ) + "\n",
+          Path("data/lecce-eventi.json").write_text(
+              json.dumps(events_output, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8"
           )
 
-          print("Stato:", output["status"])
-          print("Messaggio:", output["message"])
+          print("Partite elaborate:", len(events_output["matches"]))
           PY
 
-      - name: Salva statistiche
+      - name: Salva i dati
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data/lecce-statistiche.json
+          git add data/lecce-statistiche.json data/lecce-eventi.json
 
           if git diff --cached --quiet; then
             echo "Nessun nuovo dato."
           else
-            git commit -m "Aggiorna statistiche Lecce"
+            git commit -m "Aggiorna statistiche ed eventi Lecce"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
