@@ -21,8 +21,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let lineupData = null;
   let eventsData = null;
 
-  // FUNZIONI GENERALI
-
   function safe(value = "") {
     return String(value).replace(/[&<>"']/g, char => ({
       "&": "&amp;",
@@ -226,104 +224,50 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // =========================================
-  // MARCATORI PITCHAPI - DIVISI PER SQUADRA
-  // =========================================
-
-  function normalizeTeamName(value) {
-    return String(value || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]/g, "");
-  }
-
-  function sameTeamName(a, b) {
-    const first = normalizeTeamName(a);
-    const second = normalizeTeamName(b);
-
-    const aliases = {
-      inter: "internazionale",
-      internazionale: "internazionale"
-    };
-
-    return (aliases[first] || first) ===
-           (aliases[second] || second);
-  }
+  // MARCATORI PITCHAPI - GRAFICA ORIGINALE
 
   function getMatchScorers(match) {
     if (!eventsData || !Array.isArray(eventsData.matches)) {
       return "";
     }
 
+    // Ricerca tramite data per gestire Inter/Internazionale.
     const eventMatch = eventsData.matches.find(item =>
-      item.date === match.date &&
-      sameTeamName(item.home, match.home) &&
-      sameTeamName(item.away, match.away)
+      item.date === match.date
     );
 
     if (!eventMatch || !Array.isArray(eventMatch.events)) {
       return "";
     }
 
-    const homeId = eventMatch.home_team_id;
-    const awayId = eventMatch.away_team_id;
-
-    if (!homeId || !awayId) {
-      return "";
-    }
-
-    const goals = eventMatch.events.filter(event =>
-      event.event_type === "goal" && event.player?.name
-    );
+    const goals = eventMatch.events
+      .filter(event =>
+        event.event_type === "goal" &&
+        event.player?.name
+      )
+      .sort((a, b) =>
+        Number(a.minute || 0) - Number(b.minute || 0)
+      );
 
     if (!goals.length) return "";
 
-    const homeGoals = goals
-      .filter(event => String(event.team_id) === String(homeId))
-      .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
+    const scorers = goals.map(goal => {
+      const minute = goal.minute_added
+        ? `${goal.minute}+${goal.minute_added}'`
+        : `${goal.minute}'`;
 
-    const awayGoals = goals
-      .filter(event => String(event.team_id) === String(awayId))
-      .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
+      const extra = [
+        goal.is_own_goal ? " (autogol)" : "",
+        goal.is_penalty ? " (rigore)" : ""
+      ].join("");
 
-    function renderGoals(teamGoals) {
-      if (!teamGoals.length) {
-        return `<span class="no-scorer">—</span>`;
-      }
-
-      return teamGoals.map(goal => {
-        const minute = goal.minute_added
-          ? `${goal.minute}+${goal.minute_added}'`
-          : `${goal.minute}'`;
-
-        const extra = [
-          goal.is_own_goal ? " (autogol)" : "",
-          goal.is_penalty ? " (rigore)" : ""
-        ].join("");
-
-        return `
-          <span class="scorer-item">
-            ${safe(goal.player.name)}
-            <small>${safe(minute)}${safe(extra)}</small>
-          </span>
-        `;
-      }).join("");
-    }
+      return `${safe(goal.player.name)} ${safe(minute)}${safe(extra)}`;
+    }).join(" · ");
 
     return `
-      <div class="match-scorers match-scorers-split">
-
-        <div class="scorers-column scorers-home">
-          <strong>${safe(eventMatch.home)}</strong>
-          ${renderGoals(homeGoals)}
-        </div>
-
-        <div class="scorers-column scorers-away">
-          <strong>${safe(eventMatch.away)}</strong>
-          ${renderGoals(awayGoals)}
-        </div>
-
+      <div class="match-scorers">
+        <strong>MARCATORI</strong>
+        <p>${scorers}</p>
       </div>
     `;
   }
@@ -784,4 +728,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // AGGIORNAMENTI PERIODICI
 
   setInterval(loadNews, 5 * 60 * 1000);
-  se
+  setInterval(loadMatches, 10 * 60 * 1000);
+  setInterval(loadLineup, 15 * 60 * 1000);
+  setInterval(loadTacticalAnalysis, 30 * 60 * 1000);
+
+});
