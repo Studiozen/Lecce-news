@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T14:41:09.483381+00:00",
+  "updatedAt": "2026-12-26T15:20:36.738947+00:00",
   "source": "PitchAPI",
   "status": "available",
   "matches": [
@@ -8,6 +8,8 @@
       "date": "2026-12-18",
       "home": "Lecce",
       "away": "Inter",
+      "home_team_id": "t_35suku",
+      "away_team_id": "t_3CPHHF",
       "score_home": 1,
       "score_away": 5,
       "events": [
@@ -325,6 +327,8 @@
       "date": "2026-12-12",
       "home": "Lecce",
       "away": "Sassuolo",
+      "home_team_id": "t_35suku",
+      "away_team_id": "t_20vMky",
       "score_home": 0,
       "score_away": 1,
       "events": [
@@ -611,6 +615,8 @@
       "date": "2026-12-05",
       "home": "Napoli",
       "away": "Lecce",
+      "home_team_id": "t_2toJRF",
+      "away_team_id": "t_35suku",
       "score_home": 0,
       "score_away": 1,
       "events": [
@@ -864,6 +870,8 @@
       "date": "2026-11-30",
       "home": "Lecce",
       "away": "Atalanta",
+      "home_team_id": "t_35suku",
+      "away_team_id": "t_0r0zEG",
       "score_home": 1,
       "score_away": 2,
       "events": [
@@ -1154,6 +1162,8 @@
       "date": "2026-11-21",
       "home": "Lazio",
       "away": "Lecce",
+      "home_team_id": "t_0KBH0z",
+      "away_team_id": "t_35suku",
       "score_home": 3,
       "score_away": 0,
       "events": [
