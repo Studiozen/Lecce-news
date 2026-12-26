@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="it">
 <head>
@@ -303,74 +304,6 @@
       return temp.textContent.trim();
     }
 
-    function createNews(item, index) {
-      const article = document.createElement("article");
-
-      article.className =
-        index === 0 ? "feature-card" : "mini-news";
-
-      if (item.image) {
-        const img = document.createElement("img");
-        img.src = item.image;
-        img.alt = "Immagine della notizia";
-        article.appendChild(img);
-      }
-
-      const content = document.createElement("div");
-      content.className = "card-content";
-
-      const category = document.createElement("span");
-      category.className = "category";
-      category.textContent = "LECCE NEWS";
-
-      const title = document.createElement("h3");
-      const link = document.createElement("a");
-
-      link.textContent = item.title || "Notizia sul Lecce";
-
-      try {
-        const url = new URL(item.link);
-
-        if (url.protocol === "https:") {
-          link.href = url.href;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-        }
-      } catch (error) {}
-
-      title.appendChild(link);
-
-      const description = document.createElement("p");
-      description.textContent = cleanText(item.description);
-
-      const info = document.createElement("span");
-      info.className = "muted";
-      info.textContent =
-        (item.source || "Fonte") + " · " + (item.date || "");
-
-      content.append(category, title, description, info);
-      article.appendChild(content);
-
-      return article;
-    }
-
-    try {
-      const response = await fetch(
-    
-  <!-- NOTIZIE AUTOMATICHE -->
-  <script>
-  (async function () {
-
-    const featured = document.getElementById("featuredNews");
-    const list = document.getElementById("newsList");
-    const updatedAt = document.getElementById("updatedAt");
-
-    function cleanText(value) {
-      const temp = document.createElement("div");
-      temp.innerHTML = value || "";
-      return temp.textContent.trim();
-    }
-
     function formatDate(value) {
       const date = new Date(value);
 
@@ -543,7 +476,6 @@
   })();
   </script>
 
-        
   <!-- CALENDARIO E RISULTATI AUTOMATICI -->
   <script>
   (async function () {
@@ -859,129 +791,4 @@
       const bench = substitutes.length
         ? `
           <div class="bench">
-            <h5>Panchina · ${substitutes.length} riserve</h5>
-            <div class="bench-list">
-              ${substitutes.map((player, i) =>
-                createPlayer(player, i, shirtClass)
-              ).join("")}
-            </div>
-          </div>
-        `
-        : `
-          <div class="bench">
-            <h5>Panchina</h5>
-            <p class="bench-wait">
-              Riserve non ancora disponibili.
-            </p>
-          </div>
-        `;
-
-      return `
-        <article class="team-lineup">
-
-          <div class="team-lineup-head">
-            <div>
-              <h4>${escapeHTML(team.name || "Squadra")}</h4>
-              <span>${escapeHTML(formation)}</span>
-            </div>
-
-            <span class="lineup-count">
-              ${starters.length}/11 titolari
-            </span>
-          </div>
-
-          ${pitch}
-          ${bench}
-
-          ${
-            team.coach
-              ? `<p class="coach-name">
-                   Allenatore: <b>${escapeHTML(team.coach)}</b>
-                 </p>`
-              : ""
-          }
-
-        </article>
-      `;
-    }
-
-    try {
-
-      const response = await fetch(
-        "data/lecce-lineup.json?t=" + Date.now(),
-        { cache: "no-store" }
-      );
-
-      if (!response.ok) {
-        throw new Error("Dati formazioni non disponibili");
-      }
-
-      const data = await response.json();
-      const match = data.fixture;
-
-      fixture.textContent = match
-        ? match.home + " – " + match.away
-        : "Prossima partita del Lecce";
-
-      if (
-        data.status === "available" &&
-        Array.isArray(data.teams) &&
-        data.teams.length > 0
-      ) {
-
-        state.textContent = "UFFICIALI";
-        state.classList.add("state-live");
-
-        teams.innerHTML = data.teams
-          .map(createTeam)
-          .join("");
-
-      } else {
-
-        state.textContent =
-          data.status === "no_fixture"
-            ? "PARTITA NON TROVATA"
-            : "IN ATTESA";
-
-        teams.innerHTML = `
-          <div class="lineups-empty">
-            <b>Formazioni non ancora disponibili</b>
-            <span>
-              ${escapeHTML(
-                data.message ||
-                "Titolari e riserve appariranno qui quando saranno pubblicati."
-              )}
-            </span>
-          </div>
-        `;
-
-      }
-
-      if (data.updatedAt) {
-        updated.textContent =
-          "Ultimo controllo: " +
-          new Date(data.updatedAt).toLocaleString("it-IT") +
-          " · Fonte: GOAL API";
-      }
-
-    } catch (error) {
-
-      state.textContent = "NON DISPONIBILE";
-
-      fixture.textContent = "Dati della partita";
-
-      teams.innerHTML = `
-        <div class="lineups-empty">
-          Non è stato possibile caricare le formazioni.
-          Riprova più tardi.
-        </div>
-      `;
-
-      console.error(error);
-    }
-
-  })();
-  </script>
-
-</body>
-</html>
+            <h5>Panchina · ${substitutes.length} ris
