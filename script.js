@@ -187,87 +187,89 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await getJSON(NEWS_URL);
 
       if (!Array.isArray(data.news)) {
-        throw new Error("Formato notizie non valido");
-      }
-
-      allNews = data.news
-        .filter(item => item && item.title && item.link)
-        .sort((a, b) =>
-          new Date(b.date || 0) - new Date(a.date || 0)
-        );
-
-      renderNews(
-        document.querySelector(".filter-btn.active")?.dataset.filter || "all"
-      );
-
-      console.log("Notizie caricate:", allNews.length);
-
-    } catch (error) {
-      grid.innerHTML = `
-        <p class="data-note">
-          Notizie momentaneamente non disponibili.
-          <a href="${NEWS_URL}" target="_blank">
-            Apri il file delle notizie
-          </a>.
-        </p>
-      `;
-
-      console.error("Errore notizie:", error);
-    }
+        
+function getMatchScorers(match) {
+  if (!eventsData || !Array.isArray(eventsData.matches)) {
+    return "";
   }
 
-  document.querySelectorAll(".filter-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach(item => {
-        item.classList.remove("active");
-      });
+  // Cerca la partita tramite la data
+  const eventMatch = eventsData.matches.find(item =>
+    item.date === match.date
+  );
 
-      button.classList.add("active");
-      renderNews(button.dataset.filter || "all");
-    });
-  });
+  if (!eventMatch || !Array.isArray(eventMatch.events)) {
+    return "";
+  }
 
-  // =========================================
-  // MARCATORI PITCHAPI - DIVISI PER SQUADRA
-  // =========================================
+  const homeId = eventMatch.home_team_id;
+  const awayId = eventMatch.away_team_id;
 
-  function getMatchScorers(match) {
-    if (!eventsData || !Array.isArray(eventsData.matches)) {
-      return "";
+  if (!homeId || !awayId) {
+    return "";
+  }
+
+  // Prende tutti i gol della partita
+  const goals = eventMatch.events.filter(event =>
+    event.event_type === "goal" && event.player?.name
+  );
+
+  if (!goals.length) {
+    return "";
+  }
+
+  // Divide i gol per squadra
+  const homeGoals = goals
+    .filter(event => String(event.team_id) === String(homeId))
+    .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
+
+  const awayGoals = goals
+    .filter(event => String(event.team_id) === String(awayId))
+    .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
+
+  // Crea l'elenco dei marcatori
+  function renderGoals(teamGoals) {
+    if (!teamGoals.length) {
+      return `<span class="no-scorer">Nessun gol</span>`;
     }
 
-    const eventMatch = eventsData.matches.find(item =>
-      item.date === match.date &&
-      item.home?.toLowerCase() === match.home?.toLowerCase() &&
-      item.away?.toLowerCase() === match.away?.toLowerCase()
-    );
+    return teamGoals.map(goal => {
+      const minute = goal.minute_added
+        ? `${goal.minute}+${goal.minute_added}'`
+        : `${goal.minute}'`;
 
-    if (!eventMatch || !Array.isArray(eventMatch.events)) {
-      return "";
-    }
+      const extra = [
+        goal.is_own_goal ? " (autogol)" : "",
+        goal.is_penalty ? " (rigore)" : ""
+      ].join("");
 
-    const homeId = eventMatch.home_team_id;
-    const awayId = eventMatch.away_team_id;
+      return `
+        <span class="scorer-item">
+          ${safe(goal.player.name)}
+          <small>${safe(minute)}${safe(extra)}</small>
+        </span>
+      `;
+    }).join("");
+  }
 
-    if (!homeId || !awayId) {
-      return "";
-    }
+  // Visualizza i marcatori sotto le rispettive squadre
+  return `
+    <div class="match-scorers match-scorers-split">
 
-    const goals = eventMatch.events.filter(event =>
-      event.event_type === "goal" && event.player?.name
-    );
+      <div class="scorers-column scorers-home">
+        <strong>${safe(eventMatch.home)}</strong>
+        ${renderGoals(homeGoals)}
+      </div>
 
-    if (!goals.length) return "";
+      <div class="scorers-column scorers-away">
+        <strong>${safe(eventMatch.away)}</strong>
+        ${renderGoals(awayGoals)}
+      </div>
 
-    const homeGoals = goals
-      .filter(event => String(event.team_id) === String(homeId))
-      .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
+    </div>
+  `;
+}
 
-    const awayGoals = goals
-      .filter(event => String(event.team_id) === String(awayId))
-      .sort((a, b) => Number(a.minute || 0) - Number(b.minute || 0));
-
-    function renderGoals(teamGoals) {
       if (!teamGoals.length) {
         return `<span class="no-scorer">—</span>`;
       }
