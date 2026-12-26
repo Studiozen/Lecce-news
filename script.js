@@ -1,27 +1,98 @@
 
 /* =========================================
-   LECCE NEWS - CONTENUTI DINAMICI
-   Notizie, risultati, calendario e formazioni
+   LECCE NEWS - SISTEMA DINAMICO
+   Notizie: Google News RSS tramite GitHub Actions
+   Calendario: API Ninjas
+   Formazioni: GOAL API
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
-  // DATA E ANNO
-  if ($("today")) {
-    $("today").textContent = new Date().toLocaleDateString("it-IT", {
-      weekday: "long",
-      day: "numeric",
+  const NEWS_URL = "data/news-drafts.json";
+  const MATCHES_URL = "data/lecce-matches.json";
+  const LINEUP_URL = "data/lecce-lineup.json";
+
+  let allNews = [];
+  let matchesData = null;
+  let lineupData = null;
+
+  // =========================================
+  // FUNZIONI GENERALI
+  // =========================================
+
+  function safe(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+  }
+
+  async function getJSON(url) {
+    const response = await fetch(url + "?t=" + Date.now(), {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Errore HTTP " + response.status);
+    }
+
+    return response.json();
+  }
+
+  function formatDate(dateValue, timeValue = "") {
+    if (!dateValue) return "Data da confermare";
+
+    let date;
+
+    // Gestisce le date YYYY-MM-DD senza spostarle di giorno.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+      const [year, month, day] = dateValue.split("-").map(Number);
+      date = new Date(year, month - 1, day);
+    } else {
+      date = new Date(dateValue);
+    }
+
+    if (Number.isNaN(date.getTime())) {
+      return "Data da confermare";
+    }
+
+    const formatted = date.toLocaleDateString("it-IT", {
+      day: "2-digit",
       month: "long",
       year: "numeric"
     });
+
+    return timeValue
+      ? `${formatted} alle ore ${timeValue}`
+      : formatted;
   }
 
-  if ($("year")) {
-    $("year").textContent = new Date().getFullYear();
+  function setText(id, value) {
+    const element = $(id);
+    if (element) element.textContent = value;
   }
 
+  // =========================================
+  // DATA E ANNO
+  // =========================================
+
+  setText("today", new Date().toLocaleDateString("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }));
+
+  setText("year", new Date().getFullYear());
+
+  // =========================================
   // MENU MOBILE
+  // =========================================
+
   const menuToggle = $("menuToggle");
   const mainNav = $("mainNav");
 
@@ -39,221 +110,186 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // CONFIGURAZIONE FONTI
-  const NEWS_RSS =
-    "https://news.google.com/rss/search?q=Lecce+calcio&hl=it&gl=IT&ceid=IT:it";
-
-  const MATCHES_API =
-    "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/teams/113/schedule";
-
-  const SUMMARY_API =
-    "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=";
-
-  // PROTEZIONE TESTI HTML
-  function safe(value = "") {
-    return String(value).replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[char]));
-  }
-
-  function formatDate(value) {
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-      return "Data da confermare";
-    }
-
-    return date.toLocaleString("it-IT", {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  }
-
-  async function getData(url) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
-
-    try {
-      const response = await fetch(url, {
-        signal: controller.signal,
-        cache: "no-store"
-      });
-
-      if (!response.ok) {
-        throw new Error("Errore HTTP " + response.status);
-      }
-
-      return response;
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-
   // =========================================
   // NOTIZIE
   // =========================================
+
+  function getNewsCategory(item) {
+    const text = (
+      (item.title || "") + " " + (item.description || "")
+    ).toLowerCase();
+
+    if (/mercato|trasferimento|acquisto|cessione|trattativa/.test(text)) {
+      return "mercato";
+    }
+
+    if (/società|presidente|dirigenti|club|dirigenza/.test(text)) {
+      return "societa";
+    }
+
+    return "squadra";
+  }
+
+  function renderNews(filter = "all") {
+    const grid = $("newsGrid");
+    const empty = $("emptyNews");
+
+    if (!grid) return;
+
+    const filtered = allNews.filter(item => {
+      return filter === "all" ||
+        getNewsCategory(item) === filter;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = "";
+      if (empty) empty.hidden = false;
+      return;
+    }
+
+    if (empty) empty.hidden = true;
+
+    grid.innerHTML = filtered.slice(0, 12).map(item => {
+      const title = item.title || "Notizia Lecce";
+      const description = item.description || "";
+      const source = item.source || "Fonte esterna";
+      const link = item.link || "#";
+      const date = item.date || "";
+
+      return `
+        <article class="news-card">
+          <div class="news-image news-image-placeholder">
+            <span class="image-category">ULTIME NEWS</span>
+          </div>
+
+          <div class="news-body">
+            <span class="news-date">
+              ${safe(formatDate(date))}
+            </span>
+
+            <h3>${safe(title)}</h3>
+
+            <p>${safe(description)}</p>
+
+            <span class="news-source">${safe(source)}</span>
+
+            <br>
+
+            <a class="read-more"
+               href="${safe(link)}"
+               target="_blank"
+               rel="noopener noreferrer">
+              LEGGI LA NOTIZIA →
+            </a>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
 
   async function loadNews() {
     const grid = $("newsGrid");
     if (!grid) return;
 
     try {
-      const url =
-        "https://api.allorigins.win/raw?url=" +
-        encodeURIComponent(NEWS_RSS);
+      const data = await getJSON(NEWS_URL);
 
-      const response = await getData(url);
-      const xml = new DOMParser().parseFromString(
-        await response.text(),
-        "text/xml"
-      );
-
-      const items = [...xml.querySelectorAll("item")]
-        .filter(item =>
-          /lecce/i.test(item.querySelector("title")?.textContent || "")
-        )
-        .slice(0, 9);
-
-      if (!items.length) {
-        throw new Error("Nessuna notizia disponibile");
+      if (!Array.isArray(data.news)) {
+        throw new Error("Formato notizie non valido");
       }
 
-      grid.innerHTML = items.map(item => {
-        const title =
-          item.querySelector("title")?.textContent || "Notizia Lecce";
+      allNews = data.news
+        .filter(item => item && item.title && item.link)
+        .sort((a, b) =>
+          new Date(b.date || 0) - new Date(a.date || 0)
+        );
 
-        const link =
-          item.querySelector("link")?.textContent || "";
+      renderNews(
+        document.querySelector(".filter-btn.active")?.dataset.filter || "all"
+      );
 
-        const date =
-          item.querySelector("pubDate")?.textContent || "";
-
-        const source =
-          item.querySelector("source")?.textContent || "Fonte esterna";
-
-        return `
-          <article class="news-card">
-            <div class="news-image news-image-placeholder">
-              <span class="image-category">ULTIME NEWS</span>
-            </div>
-
-            <div class="news-body">
-              <span class="news-date">
-                ${safe(date ? formatDate(date) : "Aggiornamento recente")}
-              </span>
-
-              <h3>${safe(title)}</h3>
-
-              <p>
-                Leggi la notizia completa sulla testata che l'ha pubblicata.
-              </p>
-
-              <span class="news-source">${safe(source)}</span>
-
-              <br>
-
-              <a class="read-more"
-                 href="${safe(link)}"
-                 target="_blank"
-                 rel="noopener noreferrer">
-                LEGGI LA NOTIZIA →
-              </a>
-            </div>
-          </article>
-        `;
-      }).join("");
+      console.log("Notizie caricate:", allNews.length);
 
     } catch (error) {
       grid.innerHTML = `
         <p class="data-note">
           Notizie momentaneamente non disponibili.
-          Consulta anche
-          <a href="https://www.uslecce.it/"
-             target="_blank"
-             rel="noopener">
-             il sito ufficiale del Lecce
+          <a href="${NEWS_URL}" target="_blank">
+            Apri il file delle notizie
           </a>.
         </p>
       `;
 
-      console.warn("Errore notizie:", error);
+      console.error("Errore notizie:", error);
     }
   }
 
+  // FILTRI NOTIZIE
+
+  document.querySelectorAll(".filter-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+      renderNews(button.dataset.filter || "all");
+    });
+  });
+
   // =========================================
-  // PARTITE E RISULTATI
+  // CALENDARIO E RISULTATI API NINJAS
   // =========================================
 
-  function getEvents(data) {
-    return Array.isArray(data.events) ? data.events : [];
-  }
+  function matchHTML(match, isNextMatch = false) {
+    const score = Array.isArray(match.score) &&
+      match.score.length >= 2
+      ? `${safe(match.score[0])} - ${safe(match.score[1])}`
+      : "VS";
 
-  function getMatch(event) {
-    const competition = event.competitions?.[0] || {};
-    const teams = competition.competitors || [];
+    const home = match.home || "Squadra";
+    const away = match.away || "Squadra";
 
-    const home = teams.find(t => t.homeAway === "home") || {};
-    const away = teams.find(t => t.homeAway === "away") || {};
-
-    const status =
-      competition.status?.type ||
-      event.status?.type ||
-      {};
-
-    return {
-      id: event.id,
-      date: event.date || competition.date,
-      home: home.team?.displayName || "Squadra",
-      away: away.team?.displayName || "Squadra",
-      homeScore: home.score,
-      awayScore: away.score,
-      status:
-        status.shortDetail ||
-        status.detail ||
-        "Da giocare",
-      completed: status.completed === true ||
-        status.state === "post"
-    };
-  }
-
-  function matchHTML(match) {
-    const score =
-      match.homeScore != null && match.awayScore != null
-        ? `${safe(match.homeScore)} - ${safe(match.awayScore)}`
-        : "VS";
+    const status = match.status === "final"
+      ? "FINE PARTITA"
+      : match.status === "live"
+        ? "IN DIRETTA"
+        : "DA GIOCARE";
 
     return `
-      <article class="match-row match-entry">
+      <article class="match-entry">
 
-        <div class="match-date">
-          ${safe(formatDate(match.date))}
+        <div class="match-row">
+
+          <div class="match-date">
+            ${safe(formatDate(match.date, match.time || ""))}
+          </div>
+
+          <div class="match-team">
+            <strong>${safe(home)}</strong>
+          </div>
+
+          <div class="match-score">
+            ${score}
+          </div>
+
+          <div class="match-team">
+            <strong>${safe(away)}</strong>
+          </div>
+
+          <div class="match-status">
+            ${status}
+          </div>
+
         </div>
 
-        <div class="match-team">
-          <strong>${safe(match.home)}</strong>
-        </div>
-
-        <div class="match-score">${score}</div>
-
-        <div class="match-team">
-          <strong>${safe(match.away)}</strong>
-        </div>
-
-        <div class="match-status">
-          ${safe(match.status)}
-        </div>
-
-        <button class="match-lineup-btn"
-                data-event="${safe(match.id)}">
-          FORMAZIONI
-        </button>
+        ${
+          isNextMatch
+            ? `<button class="match-lineup-btn" type="button">
+                 FORMAZIONI
+               </button>`
+            : ""
+        }
 
       </article>
     `;
@@ -264,31 +300,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!list) return;
 
     try {
-      const response = await getData(MATCHES_API);
-      const data = await response.json();
+      matchesData = await getJSON(MATCHES_URL);
 
-      const matches = getEvents(data)
-        .map(getMatch)
-        .filter(match => match.id && match.date);
+      const past = Array.isArray(matchesData.recentResults)
+        ? matchesData.recentResults
+        : [];
 
-      if (!matches.length) {
-        throw new Error("Calendario non disponibile");
-      }
-
-      matches.sort((a, b) =>
-        new Date(a.date) - new Date(b.date)
-      );
-
-      const now = Date.now();
-
-      const past = matches
-        .filter(match => new Date(match.date).getTime() <= now)
-        .slice(-5)
-        .reverse();
-
-      const future = matches
-        .filter(match => new Date(match.date).getTime() > now)
-        .slice(0, 5);
+      const future = Array.isArray(matchesData.upcoming)
+        ? matchesData.upcoming
+        : [];
 
       let html = "";
 
@@ -299,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </h3>
         `;
 
-        html += past.map(matchHTML).join("");
+        html += past.map(match => matchHTML(match)).join("");
       }
 
       if (future.length) {
@@ -309,132 +329,220 @@ document.addEventListener("DOMContentLoaded", () => {
           </h3>
         `;
 
-        html += future.map(matchHTML).join("");
+        html += future.map(match => {
+          const next = matchesData.nextMatch;
+
+          const isNext = next &&
+            next.date === match.date &&
+            next.home === match.home &&
+            next.away === match.away;
+
+          return matchHTML(match, isNext);
+        }).join("");
       }
 
-      list.innerHTML = html ||
-        "<p class='data-note'>Calendario non disponibile.</p>";
+      if (!html) {
+        html = `
+          <p class="data-note">
+            Nessuna partita disponibile al momento.
+          </p>
+        `;
+      }
 
-      list.querySelectorAll(".match-lineup-btn")
-        .forEach(button => {
-          button.addEventListener("click", () => {
-            loadLineup(button.dataset.event);
-          });
+      list.innerHTML = html;
+
+      const note = $("matchesNote");
+
+      if (note) {
+        note.textContent = matchesData.updatedAt
+          ? "Ultimo aggiornamento: " +
+            formatDate(matchesData.updatedAt)
+          : "Calendario aggiornato automaticamente.";
+      }
+
+      const lineupButton = list.querySelector(".match-lineup-btn");
+
+      if (lineupButton) {
+        lineupButton.addEventListener("click", () => {
+          loadLineup();
         });
+      }
+
+      console.log("Calendario caricato:", past.length + future.length);
 
     } catch (error) {
       list.innerHTML = `
         <p class="data-note">
-          Calendario non raggiungibile.
-          Consulta
-          <a href="https://www.espn.com/soccer/team/fixtures/_/id/113/lecce"
-             target="_blank"
-             rel="noopener">
-             il calendario del Lecce
+          Calendario momentaneamente non disponibile.
+          <a href="${MATCHES_URL}" target="_blank">
+            Controlla i dati delle partite
           </a>.
         </p>
       `;
 
-      console.warn("Errore calendario:", error);
+      console.error("Errore calendario:", error);
     }
   }
 
   // =========================================
-  // FORMAZIONI
+  // FORMAZIONI GOAL API
   // =========================================
 
-  async function loadLineup(eventId) {
+  function renderTeamLineup(team) {
+    const starters = Array.isArray(team.startXI)
+      ? team.startXI
+      : [];
+
+    const substitutes = Array.isArray(team.substitutes)
+      ? team.substitutes
+      : [];
+
+    return `
+      <div class="lineup-team">
+
+        <h4>${safe(team.name || "Squadra")}</h4>
+
+        ${
+          team.formation
+            ? `<p>Modulo: ${safe(team.formation)}</p>`
+            : ""
+        }
+
+        ${
+          team.coach
+            ? `<p>Allenatore: ${safe(team.coach)}</p>`
+            : ""
+        }
+
+        <h5>TITOLARI</h5>
+
+        ${
+          starters.length
+            ? `<ul>
+                ${starters.map(player => `
+                  <li>
+                    <strong>${safe(player.number ?? "")}</strong>
+                    ${safe(player.name || "Giocatore")}
+                    <span>${safe(player.position || "")}</span>
+                  </li>
+                `).join("")}
+              </ul>`
+            : "<p>Titolari non ancora pubblicati.</p>"
+        }
+
+        ${
+          substitutes.length
+            ? `
+              <h5>RISERVE</h5>
+              <ul>
+                ${substitutes.map(player => `
+                  <li>
+                    <strong>${safe(player.number ?? "")}</strong>
+                    ${safe(player.name || "Giocatore")}
+                    <span>${safe(player.position || "")}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            `
+            : ""
+        }
+
+      </div>
+    `;
+  }
+
+  async function loadLineup() {
     const title = $("formationTitle");
     const status = $("formationStatus");
     const pitch = $("formationPitch");
     const note = $("formationNote");
 
-    if (title) title.textContent = "Formazioni della partita";
+    if (title) title.textContent = "Formazioni Lecce";
     if (status) status.textContent = "CARICAMENTO";
 
     if (pitch) {
-      pitch.innerHTML =
-        "<p class='formation-message'>Caricamento formazioni...</p>";
-    }
-
-    try {
-      const response = await getData(
-        SUMMARY_API + encodeURIComponent(eventId)
-      );
-
-      const data = await response.json();
-      const teams = data.boxscore?.players || [];
-
-      const html = teams.map(team => {
-        const players = (team.statistics || [])
-          .flatMap(stat => stat.athletes || [])
-          .filter(player => player.starter);
-
-        if (!players.length) return "";
-
-        return `
-          <div class="lineup-team">
-            <h4>${safe(team.team?.displayName || "Squadra")}</h4>
-
-            <ul>
-              ${players.map(player => `
-                <li>
-                  <strong>
-                    ${safe(player.athlete?.displayName || "Giocatore")}
-                  </strong>
-
-                  <span>
-                    ${safe(player.position?.abbreviation || "")}
-                  </span>
-                </li>
-              `).join("")}
-            </ul>
-          </div>
-        `;
-      }).join("");
-
-      if (!html) {
-        throw new Error("Formazioni non pubblicate");
-      }
-
-      if (pitch) pitch.innerHTML = html;
-      if (status) status.textContent = "DISPONIBILI";
-
-      if (note) {
-        note.textContent =
-          "Formazioni mostrate in base ai dati pubblicati dalla fonte.";
-      }
-
-    } catch (error) {
-      if (status) status.textContent = "NON DISPONIBILI";
-
-      if (pitch) {
-        pitch.innerHTML = `
-          <p class="formation-message">
-            Le formazioni ufficiali non sono ancora disponibili
-            per questa partita.
-          </p>
-        `;
-      }
-
-      if (note) {
-        note.textContent =
-          "Riprova quando saranno pubblicati i titolari.";
-      }
+      pitch.innerHTML = `
+        <p class="formation-message">
+          Caricamento delle formazioni...
+        </p>
+      `;
     }
 
     $("formazioni")?.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
+
+    try {
+      lineupData = await getJSON(LINEUP_URL);
+
+      if (lineupData.status !== "available") {
+        throw new Error(
+          lineupData.message || "Formazioni non ancora disponibili"
+        );
+      }
+
+      const teams = Array.isArray(lineupData.teams)
+        ? lineupData.teams
+        : [];
+
+      const totalPlayers = teams.reduce((total, team) => {
+        return total +
+          (Array.isArray(team.startXI) ? team.startXI.length : 0);
+      }, 0);
+
+      if (!teams.length || !totalPlayers) {
+        throw new Error("Titolari non ancora pubblicati");
+      }
+
+      if (pitch) {
+        pitch.innerHTML = teams.map(renderTeamLineup).join("");
+      }
+
+      if (status) status.textContent = "DISPONIBILI";
+
+      if (title) {
+        title.textContent = "Formazioni " +
+          (lineupData.fixture?.home || "Lecce") +
+          " - " +
+          (lineupData.fixture?.away || "");
+      }
+
+      if (note) {
+        note.textContent =
+          "Fonte: GOAL API · Aggiornamento automatico.";
+      }
+
+    } catch (error) {
+      if (status) status.textContent = "IN ATTESA";
+
+      if (pitch) {
+        pitch.innerHTML = `
+          <p class="formation-message">
+            ${safe(lineupData?.message ||
+              "Le formazioni ufficiali non sono ancora disponibili.")}
+          </p>
+        `;
+      }
+
+      if (note) {
+        note.textContent =
+          "Le formazioni saranno mostrate quando GOAL API le pubblicherà.";
+      }
+
+      console.log("Formazioni:", error.message);
+    }
   }
 
+  // =========================================
   // AVVIO
+  // =========================================
+
   loadNews();
   loadMatches();
 
-  // AGGIORNAMENTO AUTOMATICO
-  setInterval(loadNews, 10 * 60 * 1000);
-  setInterval(loadMatches, 5 * 60 * 1000);
+  // AGGIORNAMENTI PERIODICI
+  setInterval(loadNews, 5 * 60 * 1000);
+  setInterval(loadMatches, 10 * 60 * 1000);
 
 });
