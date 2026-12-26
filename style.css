@@ -756,11 +756,6 @@ img {
   object-fit: contain;
 }
 
-.market-card img {
-  height: 250px;
-  object-fit: cover;
-}
-
 .market-card > div {
   padding: 22px;
 }
