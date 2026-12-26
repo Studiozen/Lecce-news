@@ -1,9 +1,8 @@
-
 /* =========================================
    LECCE NEWS - SISTEMA DINAMICO
    Notizie: Google News RSS tramite GitHub Actions
    Calendario: API Ninjas
-   Formazioni: GOAL API
+   Formazioni ufficiali: GOAL API
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -48,7 +47,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let date;
 
-    // Gestisce le date YYYY-MM-DD senza spostarle di giorno.
     if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
       const [year, month, day] = dateValue.split("-").map(Number);
       date = new Date(year, month - 1, day);
@@ -364,7 +362,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (lineupButton) {
         lineupButton.addEventListener("click", () => {
-          loadLineup();
+          loadLineup(true);
         });
       }
 
@@ -385,7 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // =========================================
-  // FORMAZIONI GOAL API
+  // FORMAZIONI UFFICIALI GOAL API
   // =========================================
 
   function renderTeamLineup(team) {
@@ -451,34 +449,36 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   }
 
-  async function loadLineup() {
+  async function loadLineup(scrollToSection = false) {
     const title = $("formationTitle");
     const status = $("formationStatus");
     const pitch = $("formationPitch");
     const note = $("formationNote");
 
-    if (title) title.textContent = "Formazioni Lecce";
+    if (title) title.textContent = "Formazioni ufficiali Lecce";
     if (status) status.textContent = "CARICAMENTO";
 
     if (pitch) {
       pitch.innerHTML = `
         <p class="formation-message">
-          Caricamento delle formazioni...
+          Controllo delle formazioni ufficiali...
         </p>
       `;
     }
 
-    $("formazioni")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    if (scrollToSection) {
+      $("formazioni")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
 
     try {
       lineupData = await getJSON(LINEUP_URL);
 
       if (lineupData.status !== "available") {
         throw new Error(
-          lineupData.message || "Formazioni non ancora disponibili"
+          lineupData.message || "Formazioni ufficiali non ancora disponibili"
         );
       }
 
@@ -486,20 +486,24 @@ document.addEventListener("DOMContentLoaded", () => {
         ? lineupData.teams
         : [];
 
+      const lecceTeam = teams.find(team =>
+        String(team.name || "").toLowerCase().includes("lecce")
+      );
+
       const totalPlayers = teams.reduce((total, team) => {
         return total +
           (Array.isArray(team.startXI) ? team.startXI.length : 0);
       }, 0);
 
-      if (!teams.length || !totalPlayers) {
-        throw new Error("Titolari non ancora pubblicati");
+      if (!teams.length || !lecceTeam || !totalPlayers) {
+        throw new Error("Formazioni ufficiali non ancora disponibili");
       }
 
       if (pitch) {
         pitch.innerHTML = teams.map(renderTeamLineup).join("");
       }
 
-      if (status) status.textContent = "DISPONIBILI";
+      if (status) status.textContent = "UFFICIALI";
 
       if (title) {
         title.textContent = "Formazioni " +
@@ -512,6 +516,8 @@ document.addEventListener("DOMContentLoaded", () => {
         note.textContent =
           "Fonte: GOAL API · Aggiornamento automatico.";
       }
+
+      console.log("Formazioni ufficiali caricate.");
 
     } catch (error) {
       if (status) status.textContent = "IN ATTESA";
@@ -527,7 +533,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (note) {
         note.textContent =
-          "Le formazioni saranno mostrate quando GOAL API le pubblicherà.";
+          "Le formazioni saranno mostrate quando saranno pubblicate ufficialmente.";
       }
 
       console.log("Formazioni:", error.message);
@@ -540,9 +546,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   loadNews();
   loadMatches();
+  loadLineup();
 
   // AGGIORNAMENTI PERIODICI
+
   setInterval(loadNews, 5 * 60 * 1000);
   setInterval(loadMatches, 10 * 60 * 1000);
+  setInterval(loadLineup, 15 * 60 * 1000);
 
 });
