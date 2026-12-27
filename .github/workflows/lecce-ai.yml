@@ -30,23 +30,16 @@ jobs:
           import html
           import urllib.request
           import xml.etree.ElementTree as ET
-          from html.parser import HTMLParser
           from datetime import datetime, timezone
           from email.utils import parsedate_to_datetime
           from pathlib import Path
-          from urllib.parse import quote
+          from html.parser import HTMLParser
 
-          QUERIES = [
-              '"US Lecce" calcio',
-              '"Lecce Calcio" squadra',
-              '"Unione Sportiva Lecce"',
-              '"Lecce" Serie A mercato calcio'
-          ]
-
-          EXCLUDED = (
-              "instagram", "facebook", "tiktok",
-              "youtube", "pianetalecce"
-          )
+          # FONTI DIRETTE
+          FEEDS = {
+              "LeccePrima": "https://www.lecceprima.it/rss",
+              "Gazzetta dello Sport": "https://www.gazzetta.it/dynamic-feed/rss/section/Calcio.xml"
+          }
 
           FOOTBALL_WORDS = re.compile(
               r"\b(calcio|serie a|serie b|campionato|"
@@ -91,14 +84,13 @@ jobs:
               )
               return value.strip(" -|–")
 
-          def make_summary(description, title):
+          def make_summary(description):
               text = clean_text(description)
 
               if not text:
                   return (
-                      "La fonte segnala questa notizia sul Lecce. "
-                      "Apri l'articolo originale per leggere "
-                      "tutti i dettagli."
+                      "Notizia pubblicata dalla fonte originale. "
+                      "Apri l'articolo per leggere tutti i dettagli."
                   )
 
               sentences = re.split(
@@ -107,8 +99,9 @@ jobs:
               )
 
               sentences = [
-                  s.strip() for s in sentences
-                  if len(s.strip()) > 25
+                  sentence.strip()
+                  for sentence in sentences
+                  if len(sentence.strip()) > 25
               ]
 
               summary = " ".join(sentences[:3])
@@ -117,47 +110,110 @@ jobs:
                   summary = text
 
               if len(summary) > 550:
-                  summary = summary[:547].rsplit(" ", 1)[0] + "..."
+                  summary = (
+                      summary[:547].rsplit(" ", 1)[0] + "..."
+                  )
 
               return summary
+
+          def get_item_text(item, tag):
+              node = item.find(tag)
+              if node is None:
+                  return ""
+              return "".join(node.itertext()).strip()
+
+          def get_link(item):
+              link = get_item_text(item, "link")
+
+              if link:
+                  return link
+
+              atom_link = item.find(
+                  "{http://www.w3.org/2005/Atom}link"
+              )
+
+              if atom_link is not None:
+                  return atom_link.get("href", "")
+
+              return ""
+
+          def get_date(item):
+              value = (
+                  get_item_text(item, "pubDate")
+                  or get_item_text(item, "published")
+                  or get_item_text(item, "updated")
+              )
+
+              if not value:
+                  return datetime.now(
+                      timezone.utc
+                  ).isoformat()
+
+              try:
+                  return parsedate_to_datetime(
+                      value
+                  ).isoformat()
+              except Exception:
+                  try:
+                      return datetime.fromisoformat(
+                          value.replace("Z", "+00:00")
+                      ).isoformat()
+                  except Exception:
+                      return datetime.now(
+                          timezone.utc
+                      ).isoformat()
 
           news = []
           seen = set()
 
-          for query in QUERIES:
-              url = (
-                  "https://news.google.com/rss/search?q="
-                  + quote(query)
-                  + "&hl=it&gl=IT&ceid=IT:it"
-              )
+          for source_name, feed_url in FEEDS.items():
+
+              print(f"Leggo la fonte: {source_name}")
 
               request = urllib.request.Request(
-                  url,
-                  headers={"User-Agent": "Mozilla/5.0"}
+                  feed_url,
+                  headers={
+                      "User-Agent": "Mozilla/5.0 LecceNewsBot/1.0"
+                  }
               )
 
               try:
                   with urllib.request.urlopen(
-                      request, timeout=30
+                      request,
+                      timeout=30
                   ) as response:
                       root = ET.fromstring(response.read())
+
               except Exception as error:
-                  print("Errore feed:", error)
+                  print(
+                      f"Errore nel feed {source_name}: {error}"
+                  )
                   continue
 
-              for item in root.findall("./channel/item"):
-                  raw_title = item.findtext("title") or ""
-                  title = clean_title(raw_title)
-                  link = (item.findtext("link") or "").strip()
-                  description = item.findtext("description") or ""
-                  pub_date = item.findtext("pubDate") or ""
+              items = root.findall("./channel/item")
 
-                  source_node = item.find("source")
-                  source = (
-                      source_node.text.strip()
-                      if source_node is not None and source_node.text
-                      else "Google News"
+              if not items:
+                  items = root.findall(
+                      ".//{http://www.w3.org/2005/Atom}entry"
                   )
+
+              print(
+                  f"Articoli trovati in {source_name}: {len(items)}"
+              )
+
+              for item in items:
+
+                  title = clean_title(
+                      get_item_text(item, "title")
+                  )
+
+                  description = (
+                      get_item_text(item, "description")
+                      or get_item_text(item, "summary")
+                      or get_item_text(item, "content")
+                  )
+
+                  link = get_link(item).strip()
 
                   if not title or not link:
                       continue
@@ -165,22 +221,20 @@ jobs:
                   if not link.startswith("https://"):
                       continue
 
-                  if any(
-                      word in source.casefold()
-                      for word in EXCLUDED
-                  ):
-                      continue
+                  combined = (
+                      title + " " + clean_text(description)
+                  ).casefold()
 
-                  # Il titolo deve citare il Lecce.
+                  # Solo notizie che riguardano il Lecce.
                   if not re.search(
                       r"\blecce\b",
-                      title,
+                      combined,
                       re.IGNORECASE
                   ):
                       continue
 
-                  # Evita titoli senza contesto calcistico.
-                  if not FOOTBALL_WORDS.search(title):
+                  # Evita contenuti non calcistici.
+                  if not FOOTBALL_WORDS.search(combined):
                       continue
 
                   key = re.sub(
@@ -194,29 +248,16 @@ jobs:
 
                   seen.add(key)
 
-                  try:
-                      date = parsedate_to_datetime(
-                          pub_date
-                      ).isoformat()
-                  except Exception:
-                      date = datetime.now(
-                          timezone.utc
-                      ).isoformat()
-
-                  summary = make_summary(
-                      description,
-                      title
-                  )
-
                   news.append({
                       "title": title,
-                      "description": summary,
-                      "source": source,
+                      "description": make_summary(description),
+                      "source": source_name,
                       "link": link,
-                      "date": date,
+                      "date": get_date(item),
                       "image": ""
                   })
 
+          # Ordina le notizie dalla più recente.
           news.sort(
               key=lambda item: item["date"],
               reverse=True
@@ -242,6 +283,7 @@ jobs:
 
           print("Notizie selezionate:", len(news))
           print("Notizie salvate:", len(output["news"]))
+
           PY
 
       - name: Salva le notizie
