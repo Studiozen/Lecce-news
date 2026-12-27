@@ -1,0 +1,669 @@
+name: LECCE NEWS - Motore notizie automatico
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  aggiorna-notizie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Raccogli notizie e calciomercato
+        run: |
+          python - <<'PY'
+          import html
+          import json
+          import re
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from datetime import datetime, timezone, timedelta
+          from email.utils import parsedate_to_datetime
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse, urlunparse
+
+          FEEDS = {
+              "CalcioLecce": "https://www.calciolecce.it/feed/",
+              "SoloLecce": "https://www.sololecce.it/feed/",
+              "Antenna Sud": "https://www.antennasud.com/feed/",
+              "TeleRama": "https://trnews.it/feed/",
+              "TUTTOmercatoWEB": "https://www.tuttomercatoweb.com/rss/",
+              "LeccePrima": "https://www.lecceprima.it/rss",
+              "Gazzetta dello Sport": "https://www.gazzetta.it/dynamic-feed/rss/section/Calcio.xml"
+          }
+
+          NEWS_OUTPUT = Path("data/news-drafts.json")
+          MARKET_OUTPUT = Path("data/lecce-mercato.json")
+
+          MAX_NEWS = 30
+          MAX_MARKET = 50
+          MAX_AGE_DAYS = 21
+          MAX_MARKET_ARTICLES = 20
+
+          HEADERS = {
+              "User-Agent": "Mozilla/5.0 (compatible; LecceNewsBot/4.0)",
+              "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html, */*"
+          }
+
+          CLUB_TERMS = (
+              "lecce", "u.s. lecce", "us lecce",
+              "unione sportiva lecce", "giallorossi",
+              "giallorosso", "salentini"
+          )
+
+          FOOTBALL_TERMS = (
+              "calcio", "serie a", "serie b", "allenatore",
+              "mister", "panchina", "calciomercato", "mercato",
+              "trasferimento", "acquisto", "cessione", "rinnovo",
+              "giocatore", "calciatore", "attaccante", "difensore",
+              "centrocampista", "portiere", "partita", "gol",
+              "formazione", "convocati", "infortunio", "allenamento",
+              "conferenza", "classifica", "campionato", "salvezza",
+              "tifosi", "stadio", "via del mare", "match", "gara",
+              "sfida", "vittoria", "sconfitta", "pareggio", "contratto",
+              "firma", "prestito", "trattativa", "esordio", "esonero",
+              "dimissioni", "direttore sportivo", "coppa italia",
+              "primavera", "arbitro", "ufficiale", "ingaggia",
+              "annuncia", "presentazione"
+          )
+
+          CLUB_PEOPLE = (
+              "antonio calabro", "eusebio di francesco",
+              "fabio liverani", "davide ballardini",
+              "leonardo bonucci", "pantaleo corvino",
+              "stefano trinchera", "saverio sticchi damiani",
+              "ylber ramadani", "yilber ramadani", "tiago gabriel",
+              "wladimiro falcone", "antonino gallo",
+              "kialonda gaspar", "lassana coulibaly",
+              "lameck banda", "riccardo sottil",
+              "medon berisha", "youssef maleh",
+              "hamza raffia", "danilo veiga", "dorgu"
+          )
+
+          EXCLUDED_TERMS = (
+              "arrestato", "arresti", "omicidio", "rapina", "furto",
+              "droga", "spaccio", "inchiesta", "indagine", "sequestro",
+              "incidente stradale", "pronto soccorso", "ospedale",
+              "incendio", "terremoto", "truffa", "estorsione",
+              "cronaca nera", "maltempo", "allerta meteo",
+              "vigili del fuoco", "polizia locale", "carabinieri",
+              "guardia di finanza"
+          )
+
+          MARKET_TERMS = (
+              "calciomercato", "mercato", "trasferimento", "trattativa",
+              "acquisto", "cessione", "prestito", "rinnovo", "ingaggio",
+              "firma", "interesse", "accordo", "lascia lecce", "in entrata",
+              "in uscita", "obiettivo", "sondaggio", "offerta"
+          )
+
+          CLUBS = (
+              "Lecce", "Milan", "Inter", "Juventus", "Roma", "Lazio",
+              "Napoli", "Atalanta", "Fiorentina", "Torino", "Bologna",
+              "Genoa", "Cagliari", "Udinese", "Sassuolo", "Parma",
+              "Como", "Verona", "Cremonese", "Pisa", "Bari", "Palermo",
+              "Sampdoria", "Monza", "Manchester United", "Manchester City",
+              "Liverpool", "Chelsea", "Arsenal", "Tottenham", "Real Madrid",
+              "Barcelona", "Atletico Madrid", "Bayern Monaco",
+              "Borussia Dortmund", "Paris Saint-Germain", "Benfica",
+              "Porto", "Ajax", "Feyenoord", "Galatasaray", "Fenerbahce",
+              "Besiktas", "Fenerbahçe", "Sporting", "Braga", "Lille",
+              "Marsiglia", "Monaco", "Lione", "Nizza", "Valencia",
+              "Siviglia", "Villarreal"
+          )
+
+          class PlainText(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.parts = []
+
+              def handle_data(self, data):
+                  self.parts.append(data)
+
+              def get_text(self):
+                  return " ".join(self.parts)
+
+          def clean_text(value):
+              parser = PlainText()
+              try:
+                  parser.feed(value or "")
+                  value = parser.get_text()
+              except Exception:
+                  value = value or ""
+
+              value = html.unescape(value)
+              value = re.sub(r"https?://\S+", " ", value)
+              value = re.sub(r"\s+", " ", value)
+              return value.strip()
+
+          def local_name(tag):
+              return tag.rsplit("}", 1)[-1].lower()
+
+          def child_text(node, names):
+              for child in list(node):
+                  if local_name(child.tag) in names:
+                      value = "".join(child.itertext()).strip()
+                      if value:
+                          return value
+              return ""
+
+          def parse_date(value):
+              if not value:
+                  return None
+              try:
+                  parsed = parsedate_to_datetime(value)
+              except Exception:
+                  try:
+                      parsed = datetime.fromisoformat(
+                          value.replace("Z", "+00:00")
+                      )
+                  except Exception:
+                      return None
+
+              if parsed.tzinfo is None:
+                  parsed = parsed.replace(tzinfo=timezone.utc)
+
+              return parsed.astimezone(timezone.utc)
+
+          def normalize_url(url):
+              try:
+                  parsed = urlparse(url.strip())
+                  if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                      return ""
+
+                  return urlunparse((
+                      parsed.scheme,
+                      parsed.netloc.lower(),
+                      parsed.path.rstrip("/"),
+                      "",
+                      "",
+                      ""
+                  ))
+              except Exception:
+                  return ""
+
+          def get_link(node):
+              link = child_text(node, {"link"})
+
+              if link.startswith(("http://", "https://")):
+                  return normalize_url(link)
+
+              for child in list(node):
+                  if local_name(child.tag) == "link":
+                      href = child.attrib.get("href", "").strip()
+                      if href.startswith(("http://", "https://")):
+                          return normalize_url(href)
+
+              return ""
+
+          def fetch_bytes(url, timeout=15):
+              request = urllib.request.Request(url, headers=HEADERS)
+              with urllib.request.urlopen(request, timeout=timeout) as response:
+                  return response.read()
+
+          def make_summary(raw):
+              text = clean_text(raw)
+
+              if not text:
+                  return "Apri la notizia originale per leggere tutti i dettagli."
+
+              sentences = re.split(r"(?<=[.!?])\s+", text)
+              sentences = [
+                  x.strip() for x in sentences if len(x.strip()) > 25
+              ]
+
+              result = " ".join(sentences[:3]) if sentences else text
+
+              if len(result) > 520:
+                  return result[:517].rsplit(" ", 1)[0] + "..."
+
+              return result
+
+          def is_lecce_news(title, description):
+              combined = (
+                  clean_text(title) + " " + clean_text(description)
+              ).casefold()
+
+              has_club = any(term in combined for term in CLUB_TERMS)
+              has_person = any(name in combined for name in CLUB_PEOPLE)
+              has_football = any(term in combined for term in FOOTBALL_TERMS)
+
+              if any(term in combined for term in EXCLUDED_TERMS):
+                  return False
+
+              return (has_club and has_football) or (
+                  has_person and has_football
+              )
+
+          def read_previous():
+              try:
+                  data = json.loads(
+                      NEWS_OUTPUT.read_text(encoding="utf-8")
+                  )
+                  if isinstance(data.get("news"), list):
+                      return data["news"]
+              except Exception:
+                  pass
+
+              return []
+
+          def fetch_article_text(url):
+              try:
+                  raw = fetch_bytes(url, timeout=8).decode(
+                      "utf-8", errors="replace"
+                  )
+                  return clean_text(raw)[:12000]
+              except Exception as error:
+                  print("Testo articolo non disponibile:", error)
+                  return ""
+
+          def find_player(text):
+              lower = text.casefold()
+
+              excluded_people = (
+                  "antonio calabro", "eusebio di francesco",
+                  "fabio liverani", "davide ballardini",
+                  "leonardo bonucci", "pantaleo corvino",
+                  "stefano trinchera", "saverio sticchi damiani"
+              )
+
+              for known in CLUB_PEOPLE:
+                  if known in lower and known not in excluded_people:
+                      return known.title()
+
+              patterns = (
+                  r"(?:interesse per|punta|obiettivo|piace|sondaggio per|offerta per|trattativa per)\s+([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ'’-]+(?:\s+[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ'’-]+){1,2})",
+                  r"([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ'’-]+(?:\s+[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÿ'’-]+){1,2})\s+(?:al Lecce|verso Lecce|vicino al Lecce|lascia il Lecce)"
+              )
+
+              for pattern in patterns:
+                  match = re.search(pattern, text)
+                  if match:
+                      candidate = match.group(1).strip()
+
+                      if candidate.casefold() not in {
+                          "calciomercato", "serie a", "serie b",
+                          "unione sportiva", "tutto mercato"
+                      }:
+                          return candidate
+
+              return "Da verificare"
+
+          def find_clubs(text):
+              found = []
+              lower = text.casefold()
+
+              for club in sorted(CLUBS, key=len, reverse=True):
+                  if club.casefold() in lower:
+                      if club.casefold() not in [
+                          item.casefold() for item in found
+                      ]:
+                          found.append(club)
+
+              return found
+
+          def classify_market(text):
+              t = text.casefold()
+
+              if any(x in t for x in (
+                  "cessione", "ceduto", "venduto", "vende",
+                  "lascia lecce", "addio lecce", "in uscita"
+              )):
+                  operation = "Cessione"
+                  origin, destination = "Lecce", "Da verificare"
+
+              elif "rinnovo" in t or "prolungamento" in t:
+                  operation = "Rinnovo"
+                  origin, destination = "Lecce", "Lecce"
+
+              elif "prestito" in t:
+                  operation = "Prestito"
+                  origin, destination = "Da verificare", "Da verificare"
+
+              elif any(x in t for x in (
+                  "acquistato", "ingaggiato",
+                  "arriva a lecce", "firma con il lecce"
+              )):
+                  operation = "Acquisto"
+                  origin, destination = "Da verificare", "Lecce"
+
+              elif any(x in t for x in (
+                  "rientra", "torna al lecce"
+              )):
+                  operation = "Rientro dal prestito"
+                  origin, destination = "Da verificare", "Lecce"
+
+              else:
+                  operation = "Interesse / indiscrezione"
+                  origin, destination = "Da verificare", "Da verificare"
+
+              clubs = find_clubs(text)
+              non_lecce = [
+                  club for club in clubs
+                  if club.casefold() != "lecce"
+              ]
+
+              if operation in ("Acquisto", "Prestito") and len(non_lecce) == 1:
+                  origin = non_lecce[0]
+
+              if operation == "Cessione" and len(non_lecce) == 1:
+                  destination = non_lecce[0]
+
+              if any(x in t for x in (
+                  "comunicato ufficiale del lecce",
+                  "il lecce comunica",
+                  "l'us lecce comunica",
+                  "annuncio ufficiale del lecce"
+              )):
+                  status = "Ufficiale"
+
+              elif any(x in t for x in (
+                  "trattativa", "contatti", "accordo vicino",
+                  "offerta", "negoziati"
+              )):
+                  status = "Trattativa"
+
+              else:
+                  status = "Indiscrezione"
+
+              return operation, origin, destination, status
+
+          now = datetime.now(timezone.utc)
+          cutoff = now - timedelta(days=MAX_AGE_DAYS)
+
+          collected = []
+          market_candidates = []
+          successful_feeds = 0
+          failed_feeds = []
+
+          for source_name, feed_url in FEEDS.items():
+              print("Lettura fonte:", source_name)
+
+              try:
+                  root = ET.fromstring(
+                      fetch_bytes(feed_url, timeout=18)
+                  )
+                  successful_feeds += 1
+
+                  entries = [
+                      node for node in root.iter()
+                      if local_name(node.tag) in ("item", "entry")
+                  ]
+
+                  accepted = 0
+
+                  for node in entries:
+                      title = clean_text(child_text(node, {"title"}))
+
+                      raw_description = child_text(
+                          node,
+                          {"description", "summary", "encoded", "content"}
+                      )
+
+                      description = make_summary(raw_description)
+                      link = get_link(node)
+
+                      published_text = child_text(
+                          node,
+                          {"pubdate", "published", "updated", "date"}
+                      )
+
+                      published = parse_date(published_text)
+
+                      if not title or not link or not published:
+                          continue
+
+                      if published < cutoff or published > now + timedelta(hours=12):
+                          continue
+
+                      raw_combined = (
+                          title + " " + clean_text(raw_description)
+                      ).casefold()
+
+                      is_market = any(
+                          term in raw_combined for term in MARKET_TERMS
+                      )
+
+                      mentions_lecce = any(
+                          term in raw_combined for term in CLUB_TERMS
+                      )
+
+                      if is_market and mentions_lecce:
+                          market_candidates.append({
+                              "title": title,
+                              "description": description,
+                              "raw_description": clean_text(raw_description),
+                              "source": source_name,
+                              "link": link,
+                              "date": published.isoformat()
+                          })
+
+                      if is_lecce_news(title, raw_description):
+                          collected.append({
+                              "title": title,
+                              "description": description,
+                              "source": source_name,
+                              "link": link,
+                              "date": published.isoformat(),
+                              "image": ""
+                          })
+                          accepted += 1
+
+                  print(
+                      "  Articoli letti:", len(entries),
+                      "| notizie Lecce accettate:", accepted,
+                      "| articoli mercato candidati:", len(market_candidates)
+                  )
+
+              except Exception as error:
+                  failed_feeds.append(
+                      source_name + ": " + str(error)
+                  )
+                  print("  Fonte non disponibile, continuo:", error)
+
+          previous = read_previous()
+          merged = []
+          used_links = set()
+          used_titles = set()
+
+          for item in collected + previous:
+              title = clean_text(item.get("title", ""))
+              description = clean_text(item.get("description", ""))
+              link = normalize_url(item.get("link", ""))
+              published = parse_date(item.get("date", ""))
+
+              if not title or not link or not published:
+                  continue
+
+              if published < cutoff or published > now + timedelta(hours=12):
+                  continue
+
+              if not is_lecce_news(title, description):
+                  continue
+
+              title_key = re.sub(
+                  r"[^a-z0-9]", "", title.casefold()
+              )
+
+              if link in used_links or title_key in used_titles:
+                  continue
+
+              used_links.add(link)
+              used_titles.add(title_key)
+
+              merged.append({
+                  "title": title,
+                  "description": description or (
+                      "Apri la notizia originale per leggere tutti i dettagli."
+                  ),
+                  "source": clean_text(
+                      item.get("source", "Fonte originale")
+                  ) or "Fonte originale",
+                  "link": link,
+                  "date": published.isoformat(),
+                  "image": item.get("image", "") or ""
+              })
+
+          merged.sort(
+              key=lambda item: parse_date(item["date"]) or cutoff,
+              reverse=True
+          )
+
+          merged = merged[:MAX_NEWS]
+
+          print("Fonti funzionanti:", successful_feeds, "/", len(FEEDS))
+          print("Nuove notizie US Lecce:", len(collected))
+          print("Notizie finali nell'archivio:", len(merged))
+
+          if successful_feeds > 0:
+              NEWS_OUTPUT.parent.mkdir(
+                  parents=True, exist_ok=True
+              )
+
+              NEWS_OUTPUT.write_text(
+                  json.dumps(
+                      {"updatedAt": now.isoformat(), "news": merged},
+                      ensure_ascii=False,
+                      indent=2
+                  ),
+                  encoding="utf-8"
+              )
+          else:
+              print(
+                  "Nessun feed raggiungibile: archivio notizie conservato."
+              )
+
+          market_items = []
+          seen_market_links = set()
+
+          for item in market_candidates[:MAX_MARKET_ARTICLES]:
+              if item["link"] in seen_market_links:
+                  continue
+
+              seen_market_links.add(item["link"])
+
+              article_text = fetch_article_text(item["link"])
+
+              full_text = " ".join([
+                  item["title"],
+                  item["raw_description"],
+                  article_text
+              ])
+
+              lower = full_text.casefold()
+
+              if not any(term in lower for term in MARKET_TERMS):
+                  continue
+
+              player = find_player(full_text)
+
+              operation, origin, destination, status = classify_market(
+                  full_text
+              )
+
+              if player == "Da verificare":
+                  continue
+
+              market_items.append({
+                  "player": player,
+                  "operation": operation,
+                  "from": origin,
+                  "to": destination,
+                  "status": status,
+                  "source": item["source"],
+                  "link": item["link"],
+                  "title": item["title"],
+                  "date": item["date"]
+              })
+
+          unique_market = {}
+
+          for item in market_items:
+              key = (
+                  item["player"].casefold(),
+                  item["link"]
+              )
+              unique_market[key] = item
+
+          MARKET_OUTPUT.parent.mkdir(
+              parents=True, exist_ok=True
+          )
+
+          MARKET_OUTPUT.write_text(
+              json.dumps({
+                  "updatedAt": now.isoformat(),
+                  "transfers": list(unique_market.values())[:MAX_MARKET]
+              }, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+
+          print(
+              "Articoli di mercato candidati:",
+              len(market_candidates)
+          )
+
+          print(
+              "Operazioni di mercato riconosciute:",
+              len(unique_market)
+          )
+
+          if failed_feeds:
+              print("Fonti non disponibili:")
+              for error in failed_feeds:
+                  print(" -", error)
+
+          PY
+
+      - name: Pubblica le notizie nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add data/news-drafts.json data/lecce-mercato.json
+
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da pubblicare."
+          else
+            git commit -m "Aggiorna notizie e calciomercato Lecce"
+            git push
+          fi
+
+      - name: Configura GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Crea il sito aggiornato
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Carica il sito aggiornato
+        uses: actions/upload-pages-artifact@v3
+
+      - name: Pubblica il sito aggiornato
+        id: deployment
+        uses: actions/deploy-pages@v5
