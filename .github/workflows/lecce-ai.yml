@@ -394,6 +394,79 @@ jobs:
                   encoding="utf-8"
               )
               print("Archivio aggiornato e ripulito correttamente.")
+       
+          # CALCIOMERCATO AUTOMATICO
+          MARKET_OUTPUT = Path("data/lecce-mercato.json")
+
+          MARKET_TERMS = (
+              "mercato", "trasferimento", "trattativa",
+              "acquisto", "cessione", "prestito",
+              "rinnovo", "ingaggio", "firma"
+          )
+
+          market_items = []
+
+          for item in collected:
+              title = item["title"]
+              description = item["description"]
+              combined = (title + " " + description).casefold()
+
+              if not any(term in combined for term in MARKET_TERMS):
+                  continue
+
+              player = next(
+                  (
+                      name for name in CLUB_PEOPLE
+                      if name.casefold() in combined
+                  ),
+                  ""
+              )
+
+              if not player:
+                  continue
+
+              if any(word in combined for word in ("cessione", "lascia lecce", "addio")):
+                  operation = "Cessione"
+              elif "rinnovo" in combined:
+                  operation = "Rinnovo"
+              else:
+                  operation = "Possibile acquisto"
+
+              status = (
+                  "Trattativa"
+                  if any(word in combined for word in (
+                      "trattativa", "contatti", "accordo vicino"
+                  ))
+                  else "Indiscrezione"
+              )
+
+              market_items.append({
+                  "player": player.title(),
+                  "operation": operation,
+                  "from": "Da verificare",
+                  "to": "Da verificare",
+                  "status": status,
+                  "source": item["source"],
+                  "link": item["link"],
+                  "title": title
+              })
+
+          # Evita duplicati e conserva al massimo 30 operazioni.
+          unique_market = {}
+          for item in market_items:
+              key = (item["player"], item["link"])
+              unique_market[key] = item
+
+          MARKET_OUTPUT.write_text(
+              json.dumps({
+                  "updatedAt": now.isoformat(),
+                  "transfers": list(unique_market.values())[:30]
+              }, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+
+          print("Operazioni di mercato raccolte:", len(unique_market))
+
           PY
 
       - name: Pubblica le notizie nel repository
