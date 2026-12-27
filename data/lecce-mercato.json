@@ -1,4 +1,15 @@
 {
-  "updatedAt": "",
-  "transfers": []
+  "updatedAt": "2026-12-27T14:48:10.222307+00:00",
+  "transfers": [
+    {
+      "player": "Tiago Gabriel",
+      "operation": "Possibile acquisto",
+      "from": "Da verificare",
+      "to": "Da verificare",
+      "status": "Indiscrezione",
+      "source": "SoloLecce",
+      "link": "https://www.sololecce.it/news/181480623622/mercato-milan-sempre-piu-su-tiago-gabriel-il-lecce-non-fa-sconti",
+      "title": "MERCATO: MILAN sempre più su TIAGO GABRIEL, il Lecce non fa sconti"
+    }
+  ]
 }
