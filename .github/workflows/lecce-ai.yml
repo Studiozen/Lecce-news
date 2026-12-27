@@ -7,15 +7,20 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: lecce-news-automatico
+  group: pages
   cancel-in-progress: false
 
 jobs:
   aggiorna-notizie:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Scarica il repository
@@ -402,3 +407,22 @@ jobs:
             git commit -m "Filtra e aggiorna solo notizie US Lecce"
             git push
           fi
+
+      # Pubblica GitHub Pages nello stesso workflow.
+      # Serve perché un push effettuato da GITHUB_TOKEN non avvia
+      # automaticamente un secondo workflow basato su push.
+      - name: Configura GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Crea il sito aggiornato
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Carica il sito aggiornato
+        uses: actions/upload-pages-artifact@v3
+
+      - name: Pubblica il sito aggiornato
+        id: deployment
+        uses: actions/deploy-pages@v5
