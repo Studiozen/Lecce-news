@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 8
 
     steps:
-      - name: Scarica il sito
+      - name: Scarica il repository
         uses: actions/checkout@v4
 
       - name: Configura Python
@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Raccogli, filtra e unisci le notizie
+      - name: Raccogli e filtra SOLO notizie sull'US Lecce
         run: |
           python - <<'PY'
           import html
@@ -41,7 +41,8 @@ jobs:
           from pathlib import Path
           from urllib.parse import urlparse, urlunparse
 
-          # Feed RSS delle testate. Se uno non risponde, gli altri continuano.
+          # Feed di testate sportive e locali.
+          # Il filtro sottostante impedisce di pubblicare cronaca generica.
           FEEDS = {
               "CalcioLecce": "https://www.calciolecce.it/feed/",
               "SoloLecce": "https://www.sololecce.it/feed/",
@@ -55,51 +56,65 @@ jobs:
           OUTPUT = Path("data/news-drafts.json")
           MAX_NEWS = 30
           MAX_AGE_DAYS = 21
+
           HEADERS = {
-              "User-Agent": "Mozilla/5.0 (compatible; LecceNewsBot/2.0; +https://studiozen.github.io/Lecce-news/)",
+              "User-Agent": "Mozilla/5.0 (compatible; LecceNewsBot/3.0)",
               "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"
           }
 
+          # Riferimenti alla squadra: devono comparire nel TITOLO.
           CLUB_TERMS = (
               "lecce", "u.s. lecce", "us lecce",
               "unione sportiva lecce", "giallorossi",
               "giallorosso", "salentini"
           )
 
-          # Il termine calcistico deve comparire nel titolo.
+          # Parole che indicano che il titolo parla di calcio.
           FOOTBALL_TERMS = (
-              "calcio", "serie a", "serie b", "allenatore", "mister",
-              "panchina", "calciomercato", "mercato", "trasferimento",
+              "calcio", "serie a", "serie b", "allenatore",
+              "nuovo allenatore", "mister", "panchina",
+              "calciomercato", "mercato", "trasferimento",
               "acquisto", "cessione", "rinnovo", "giocatore",
-              "calciatore", "attaccante", "difensore", "centrocampista",
-              "portiere", "partita", "gol", "formazione", "convocati",
-              "infortunio", "allenamento", "conferenza stampa",
-              "classifica", "campionato", "salvezza", "tifosi", "stadio",
-              "via del mare", "match", "gara", "sfida", "vittoria",
-              "sconfitta", "pareggio", "contratto", "firma", "prestito",
-              "trattativa", "esordio", "esonero", "dimissioni",
-              "direttore sportivo", "coppa italia", "primavera",
-              "arbitro", "espulsione", "ammonito", "ufficiale"
+              "calciatore", "attaccante", "difensore",
+              "centrocampista", "portiere", "partita", "gol",
+              "formazione", "convocati", "infortunio",
+              "allenamento", "conferenza", "classifica",
+              "campionato", "salvezza", "tifosi", "stadio",
+              "via del mare", "match", "gara", "sfida",
+              "vittoria", "sconfitta", "pareggio", "contratto",
+              "firma", "prestito", "trattativa", "esordio",
+              "esonero", "dimissioni", "direttore sportivo",
+              "coppa italia", "primavera", "arbitro",
+              "espulsione", "ammonito", "ufficiale",
+              "sceglie", "ingaggia", "annuncia", "presentazione",
+              "serie"
           )
 
-          # Esclusione esplicita di cronaca non sportiva.
-          EXCLUDED_TERMS = (
-              "arrestato", "arresti", "omicidio", "rapina", "furto",
-              "droga", "spaccio", "inchiesta", "indagine", "sequestro",
-              "incidente", "malore", "pronto soccorso", "ospedale",
-              "incendio", "terremoto", "truffa", "estorsione",
-              "cronaca nera", "maltempo", "allerta meteo"
-          )
-
-          # Nomi che aiutano a riconoscere articoli sui tesserati del Lecce.
+          # Nomi di tecnici, dirigenti e giocatori legati al Lecce.
+          # Sono un secondo criterio, sempre accompagnato da parole calcistiche.
           CLUB_PEOPLE = (
-              "antonio calabro", "eusebio di francesco", "fabio liverani",
-              "davide ballardini", "leonardo bonucci", "pantaleo corvino",
+              "antonio calabro", "eusebio di francesco",
+              "fabio liverani", "davide ballardini",
+              "leonardo bonucci", "pantaleo corvino",
               "stefano trinchera", "saverio sticchi damiani",
-              "ylber ramadani", "tiago gabriel", "wladimiro falcone",
-              "antonino gallo", "kialonda gaspar", "lassana coulibaly",
-              "lameck banda", "riccardo sottil", "medon berisha",
-              "youssef maleh", "kaba", "pierotti", "danilo veiga", "dorgu"
+              "ylber ramadani", "tiago gabriel",
+              "wladimiro falcone", "antonino gallo",
+              "kialonda gaspar", "lassana coulibaly",
+              "lameck banda", "riccardo sottil",
+              "medon berisha", "youssef maleh",
+              "hamza raffia", "danilo veiga", "dorgu"
+          )
+
+          # Esclusione di cronaca non sportiva.
+          EXCLUDED_TERMS = (
+              "arrestato", "arresti", "omicidio", "rapina",
+              "furto", "droga", "spaccio", "inchiesta",
+              "indagine", "sequestro", "incidente stradale",
+              "pronto soccorso", "ospedale", "incendio",
+              "terremoto", "truffa", "estorsione",
+              "cronaca nera", "maltempo", "allerta meteo",
+              "vigili del fuoco", "polizia locale",
+              "carabinieri", "guardia di finanza"
           )
 
           class PlainText(HTMLParser):
@@ -143,7 +158,9 @@ jobs:
                   parsed = parsedate_to_datetime(value)
               except Exception:
                   try:
-                      parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                      parsed = datetime.fromisoformat(
+                          value.replace("Z", "+00:00")
+                      )
                   except Exception:
                       return None
               if parsed.tzinfo is None:
@@ -151,12 +168,10 @@ jobs:
               return parsed.astimezone(timezone.utc)
 
           def get_link(item):
-              # RSS classico: <link>https://...</link>
               link = child_text(item, {"link"})
               if link.startswith(("http://", "https://")):
                   return link.strip()
 
-              # Atom: <link href="https://..." />
               for child in list(item):
                   if local_name(child.tag) == "link":
                       href = child.attrib.get("href", "").strip()
@@ -165,14 +180,19 @@ jobs:
               return ""
 
           def get_summary(item):
-              return child_text(item, {"description", "summary", "encoded", "content"})
+              return child_text(
+                  item, {"description", "summary", "encoded", "content"}
+              )
 
           def make_summary(raw):
               text = clean_text(raw)
               if not text:
                   return "Apri la notizia originale per leggere tutti i dettagli."
               sentences = re.split(r"(?<=[.!?])\s+", text)
-              sentences = [part.strip() for part in sentences if len(part.strip()) > 25]
+              sentences = [
+                  part.strip() for part in sentences
+                  if len(part.strip()) > 25
+              ]
               result = " ".join(sentences[:3]) if sentences else text
               if len(result) > 520:
                   result = result[:517].rsplit(" ", 1)[0] + "..."
@@ -183,26 +203,33 @@ jobs:
                   parsed = urlparse(url.strip())
                   if parsed.scheme not in ("http", "https") or not parsed.netloc:
                       return ""
-                  # Elimina parametri e frammenti di tracciamento.
-                  return urlunparse((parsed.scheme, parsed.netloc.lower(), parsed.path.rstrip("/"), "", "", ""))
+                  return urlunparse((
+                      parsed.scheme, parsed.netloc.lower(),
+                      parsed.path.rstrip("/"), "", "", ""
+                  ))
               except Exception:
                   return ""
 
           def is_lecce_news(title, description):
               title_text = clean_text(title).casefold()
               body_text = clean_text(description).casefold()
-              combined = title_text + " " + body_text
 
-              if any(term in combined for term in EXCLUDED_TERMS):
+              # 1) Il riferimento al Lecce deve stare nel titolo.
+              has_club = any(term in title_text for term in CLUB_TERMS)
+
+              # 2) In alternativa, il titolo può citare un tesserato noto.
+              has_person = any(name in title_text for name in CLUB_PEOPLE)
+
+              if not (has_club or has_person):
                   return False
 
-              has_club_context = any(term in combined for term in CLUB_TERMS)
-              has_player_context = any(name in title_text for name in CLUB_PEOPLE)
-              if not (has_club_context or has_player_context):
-                  return False
-
-              # Un semplice riferimento geografico a Lecce non basta.
+              # 3) Deve esserci anche un riferimento calcistico nel titolo.
               if not any(term in title_text for term in FOOTBALL_TERMS):
+                  return False
+
+              # 4) Blocca titoli di cronaca anche se contengono la parola Lecce.
+              combined = title_text + " " + body_text
+              if any(term in combined for term in EXCLUDED_TERMS):
                   return False
 
               return True
@@ -228,23 +255,31 @@ jobs:
               except Exception:
                   return []
 
-          def clean_previous_item(item, cutoff):
+          def clean_previous_item(item, cutoff, now):
               if not isinstance(item, dict):
                   return None
+
               title = clean_text(item.get("title", ""))
               description = clean_text(item.get("description", ""))
               link = normalize_url(item.get("link", ""))
               published = parse_date(item.get("date", ""))
+
               if not title or not link or not published:
                   return None
-              if published < cutoff or published > datetime.now(timezone.utc) + timedelta(hours=12):
+              if published < cutoff or published > now + timedelta(hours=12):
                   return None
+
+              # IMPORTANTISSIMO: applica il nuovo filtro anche all'archivio
+              # precedente, così le vecchie notizie fuori tema vengono tolte.
               if not is_lecce_news(title, description):
                   return None
+
               return {
                   "title": title,
-                  "description": description or "Apri la notizia originale per leggere tutti i dettagli.",
-                  "source": clean_text(item.get("source", "Fonte originale")) or "Fonte originale",
+                  "description": description or
+                      "Apri la notizia originale per leggere tutti i dettagli.",
+                  "source": clean_text(item.get("source", "Fonte originale"))
+                      or "Fonte originale",
                   "link": link,
                   "date": published.isoformat(),
                   "image": item.get("image", "") or ""
@@ -261,14 +296,20 @@ jobs:
               try:
                   root = ET.fromstring(fetch_feed(feed_url))
                   successful_feeds += 1
-                  entries = [node for node in root.iter() if local_name(node.tag) in ("item", "entry")]
-                  accepted = 0
 
+                  entries = [
+                      node for node in root.iter()
+                      if local_name(node.tag) in ("item", "entry")
+                  ]
+
+                  accepted = 0
                   for item in entries:
                       title = clean_text(child_text(item, {"title"}))
                       description = get_summary(item)
                       link = normalize_url(get_link(item))
-                      published_text = child_text(item, {"pubdate", "published", "updated", "date"})
+                      published_text = child_text(
+                          item, {"pubdate", "published", "updated", "date"}
+                      )
                       published = parse_date(published_text)
 
                       if not title or not link or not published:
@@ -288,7 +329,10 @@ jobs:
                       })
                       accepted += 1
 
-                  print("  Articoli letti:", len(entries), "| notizie US Lecce accettate:", accepted)
+                  print(
+                      "  Articoli letti:", len(entries),
+                      "| notizie US Lecce accettate:", accepted
+                  )
 
               except Exception as error:
                   failed_feeds.append(source_name + ": " + str(error))
@@ -299,50 +343,52 @@ jobs:
           used_links = set()
           used_titles = set()
 
-          # Prima le notizie nuove, poi le vecchie ancora valide.
+          # Prima le notizie nuove, poi le precedenti ancora valide.
           for item in collected + previous:
-              clean_item = clean_previous_item(item, cutoff)
+              clean_item = clean_previous_item(item, cutoff, now)
               if not clean_item:
                   continue
-              title_key = re.sub(r"[^a-z0-9]", "", clean_item["title"].casefold())
+
+              title_key = re.sub(
+                  r"[^a-z0-9]", "", clean_item["title"].casefold()
+              )
               if clean_item["link"] in used_links or title_key in used_titles:
                   continue
+
               used_links.add(clean_item["link"])
               used_titles.add(title_key)
               merged.append(clean_item)
 
-          merged.sort(key=lambda item: parse_date(item["date"]), reverse=True)
+          merged.sort(
+              key=lambda item: parse_date(item["date"]),
+              reverse=True
+          )
           merged = merged[:MAX_NEWS]
 
           print("Fonti funzionanti:", successful_feeds, "/", len(FEEDS))
-          print("Nuove notizie valide:", len(collected))
+          print("Nuove notizie US Lecce:", len(collected))
           print("Notizie finali nell'archivio:", len(merged))
+
           if failed_feeds:
               print("Fonti non disponibili:")
               for error in failed_feeds:
                   print(" -", error)
 
-          # Se nessun feed è raggiungibile, non sovrascrivere l'archivio.
+          # Se nessun feed risponde, non sovrascrive l'archivio.
+          # Se almeno un feed risponde, pubblica l'archivio ripulito.
           if successful_feeds == 0:
-              print("Nessun feed raggiungibile: archivio precedente lasciato intatto.")
+              print("Nessun feed raggiungibile: archivio precedente conservato.")
           else:
-              old_clean = []
-              for item in previous:
-                  cleaned = clean_previous_item(item, cutoff)
-                  if cleaned:
-                      old_clean.append(cleaned)
-              old_signature = [(x["link"], x["title"], x["date"]) for x in old_clean[:MAX_NEWS]]
-              new_signature = [(x["link"], x["title"], x["date"]) for x in merged]
-
-              if new_signature == old_signature and not collected:
-                  print("Nessuna notizia nuova: nessuna modifica da pubblicare.")
-              else:
-                  OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-                  OUTPUT.write_text(
-                      json.dumps({"updatedAt": now.isoformat(), "news": merged}, ensure_ascii=False, indent=2),
-                      encoding="utf-8"
-                  )
-                  print("Archivio notizie aggiornato.")
+              OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+              OUTPUT.write_text(
+                  json.dumps(
+                      {"updatedAt": now.isoformat(), "news": merged},
+                      ensure_ascii=False,
+                      indent=2
+                  ),
+                  encoding="utf-8"
+              )
+              print("Archivio aggiornato e ripulito correttamente.")
           PY
 
       - name: Pubblica le notizie nel repository
@@ -353,6 +399,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nessuna modifica da pubblicare."
           else
-            git commit -m "Aggiorna notizie verificate US Lecce"
+            git commit -m "Filtra e aggiorna solo notizie US Lecce"
             git push
           fi
