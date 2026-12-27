@@ -815,12 +815,12 @@ document.addEventListener("DOMContentLoaded", () => {
   loadMatches();
   loadLineup();
   loadTacticalAnalysis();
-
+  loadMarket();
   // AGGIORNAMENTI PERIODICI
 
   setInterval(loadNews, 5 * 60 * 1000);
   setInterval(loadMatches, 10 * 60 * 1000);
   setInterval(loadLineup, 15 * 60 * 1000);
   setInterval(loadTacticalAnalysis, 30 * 60 * 1000);
-
+  setInterval(loadMarket, 10 * 60 * 1000);
 });
