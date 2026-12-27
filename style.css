@@ -1619,3 +1619,99 @@ a:focus-visible {
     font-size: 10px;
   }
 }
+
+/* =====================================
+   CALCIOMERCATO LECCE - TABELLA
+===================================== */
+
+.market-banner {
+  width: 100%;
+  margin: 20px 0 28px;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.market-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.market-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+}
+
+.market-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.market-table thead {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.market-table th {
+  padding: 16px 14px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.market-table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--border);
+  color: #333333;
+  font-size: 13px;
+}
+
+.market-table tbody tr:nth-child(even) {
+  background: #fff8f4;
+}
+
+.market-table tbody tr:hover {
+  background: #fff0e8;
+}
+
+.market-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.market-table td:first-child {
+  color: var(--red);
+  font-weight: 900;
+}
+
+.market-section .disclaimer {
+  margin-top: 16px;
+  color: var(--gray);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Adattamento smartphone */
+@media (max-width: 700px) {
+  .market-banner {
+    margin: 15px 0 20px;
+    border-radius: 8px;
+  }
+
+  .market-table {
+    min-width: 650px;
+  }
+
+  .market-table th,
+  .market-table td {
+    padding: 13px 10px;
+    font-size: 12px;
+  }
+}
