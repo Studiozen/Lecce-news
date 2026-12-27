@@ -224,7 +224,71 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // MARCATORI PITCHAPI - GRAFICA ORIGINALE
+
+  // CALCIOMERCATO AUTOMATICO
+
+  const MARKET_URL = "data/lecce-mercato.json";
+
+  async function loadMarket() {
+    const table = $("marketTable");
+    if (!table) return;
+
+    try {
+      const data = await getJSON(MARKET_URL);
+      const transfers = Array.isArray(data.transfers)
+        ? data.transfers
+        : [];
+
+      if (!transfers.length) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="5">
+              Nessuna trattativa verificata al momento.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      table.innerHTML = transfers.map(item => {
+        const status = item.status || "Da verificare";
+        const statusClass =
+          status.toLowerCase() === "ufficiale"
+            ? "status-official"
+            : status.toLowerCase() === "trattativa"
+              ? "status-negotiation"
+              : "status-rumor";
+
+        return `
+          <tr>
+            <td>${safe(item.player || "Da verificare")}</td>
+            <td>${safe(item.operation || "Da verificare")}</td>
+            <td>${safe(item.from || "Da verificare")}</td>
+            <td>${safe(item.to || "Da verificare")}</td>
+            <td>
+              <span class="market-status ${statusClass}">
+                ${safe(status)}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      console.log("Calciomercato caricato:", transfers.length);
+
+    } catch (error) {
+      table.innerHTML = `
+        <tr>
+          <td colspan="5">
+            Aggiornamento del calciomercato in corso...
+          </td>
+        </tr>
+      `;
+      console.error("Errore calciomercato:", error);
+    }
+  }
+
+   // MARCATORI PITCHAPI - GRAFICA ORIGINALE
 
   function getMatchScorers(match) {
   if (!eventsData || !Array.isArray(eventsData.matches)) {
