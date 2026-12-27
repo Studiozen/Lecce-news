@@ -485,3 +485,66 @@ jobs:
                   "player": player,
                   "operation": operation,
                   "
+                  "from": origin,
+                  "to": destination,
+                  "status": status,
+                  "source": item["source"],
+                  "link": item["link"],
+                  "title": item["title"],
+                  "date": item["date"]
+              })
+
+          # Rimuove i duplicati.
+          unique_market = {}
+
+          for item in market_items:
+              key = (item["player"].casefold(), item["link"])
+              unique_market[key] = item
+
+          # Salva il file JSON del calciomercato.
+          MARKET_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+
+          MARKET_OUTPUT.write_text(
+              json.dumps({
+                  "updatedAt": now.isoformat(),
+                  "transfers": list(unique_market.values())[:MAX_MARKET]
+              }, ensure_ascii=False, indent=2),
+              encoding="utf-8"
+          )
+
+          print("Articoli di mercato candidati:", len(market_candidates))
+          print("Operazioni di mercato riconosciute:", len(unique_market))
+
+          if failed_feeds:
+              print("Fonti non disponibili:")
+              for error in failed_feeds:
+                  print(" -", error)
+          PY
+
+      - name: Pubblica le notizie nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news-drafts.json data/lecce-mercato.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da pubblicare."
+          else
+            git commit -m "Aggiorna notizie e calciomercato Lecce"
+            git push
+          fi
+
+      - name: Configura GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Crea il sito aggiornato
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Carica il sito aggiornato
+        uses: actions/upload-pages-artifact@v3
+
+      - name: Pubblica il sito aggiornato
+        id: deployment
+        uses: actions/deploy-pages@v5
