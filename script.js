@@ -227,7 +227,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // CALCIOMERCATO AUTOMATICO
 
-  const MARKET_URL = "data/lecce-mercato.json";
+  const MARKET_URL = "https://raw.githubusercontent.com/Studiozen/Lecce-news/main/data/lecce-mercato.json";
 
   async function loadMarket() {
     const table = $("marketTable");
