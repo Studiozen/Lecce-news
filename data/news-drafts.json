@@ -1,12 +1,76 @@
 {
-  "updatedAt": "2026-12-28T03:24:26.917527+00:00",
+  "updatedAt": "2026-12-28T12:03:23.946593+00:00",
   "news": [
+    {
+      "title": "Solo la Juventus per Dorgu, ma il Manchester United non apre al prestito",
+      "description": "Un sondaggio, almeno per ora.",
+      "source": "TUTTOmercatoWEB",
+      "link": "https://www.tuttomercatoweb.com/serie-a/juventus-dorgu-manchester-united-apre-prestito-2307722",
+      "date": "2026-12-28T11:52:59+00:00",
+      "image": ""
+    },
+    {
+      "title": "Parma su Dovbyk, El Bilal Touré può partire? Monza e Lecce interessate, la situazione",
+      "description": "Comincia a muoversi il domino che riguarda gli attaccanti per le squadre di Serie A, a partire dalla bassa classifica.",
+      "source": "TUTTOmercatoWEB",
+      "link": "https://www.tuttomercatoweb.com/serie-a/parma-dovbyk-el-bilal-toure-partire-monza-lecce-interessate-situazione-2307716",
+      "date": "2026-12-28T11:23:00+00:00",
+      "image": ""
+    },
+    {
+      "title": "Lecce, Calabro: \"Deve tornare la bava alla bocca. Il mercato? Non mi interessa\"",
+      "description": "Il nuovo tecnico del Lecce Antonio Calabro ha parlato in conferenza stampa partendo dalle emozioni di sedere sulla panchina della squadra salentina: \"Per la prima volta da quando faccio questo mestiere non metto il navigatore per andare allo stadio.",
+      "source": "TUTTOmercatoWEB",
+      "link": "https://www.tuttomercatoweb.com/serie-a/lecce-calabro-deve-tornare-bava-bocca-mercato-interessa-2307711",
+      "date": "2026-12-28T11:00:00+00:00",
+      "image": ""
+    },
     {
       "title": "Mercato: subito botti. Yildiz al Psg, la Juve dice no. Dorgu per Spalletti. Inter su Le Normand, idea Donnarumma. Chivu sotto esame. Il Milan non molla Endrick, Ganiou per la difesa. Napoli, Inzaghi è il dopo Allegri. Roma vuole Lookman",
       "description": "Parte oggi, in anticipo, il calciomercato invernale che chiuderà il primo febbraio.",
       "source": "TUTTOmercatoWEB",
       "link": "https://www.tuttomercatoweb.com/editoriale/mercato-botti-yildiz-psg-juve-no-dorgu-spalletti-inter-normand-idea-donnarumma-chivu-esame-milan-mol-2307624",
-      "date": "2026-12-27T23:18:51+00:00",
+      "date": "2026-12-28T11:00:00+00:00",
+      "image": ""
+    },
+    {
+      "title": "Lecce, Sticchi Damiani: \"Calabro la persona giusta per arrivare alla salvezza\"",
+      "description": "Il presidente del Lecce Saverio Sticchi Damiani ha parlato in conferenza stampa nel corso della presentazione di Antonio Calabro: \"Questa è una scelta determinante, non prendiamoci in giro.",
+      "source": "TUTTOmercatoWEB",
+      "link": "https://www.tuttomercatoweb.com/serie-a/lecce-sticchi-damiani-calabro-persona-giusta-arrivare-salvezza-2307707",
+      "date": "2026-12-28T10:53:17+00:00",
+      "image": ""
+    },
+    {
+      "title": "Lecce, Calabro si presenta: “Realizzo un sogno”. Trinchera: “È stata la prima scelta”",
+      "description": "Conferenza stampa di presentazione in casa Lecce. Il presidente giallorosso Saverio Sticchi Damiani ed il... L'articolo Lecce, Calabro si presenta: “Realizzo un sogno”.",
+      "source": "Antenna Sud",
+      "link": "https://www.antennasud.com/lecce-calabro-si-presenta-realizzo-un-sogno-trinchera-e-stata-la-prima-scelta",
+      "date": "2026-12-28T10:42:45+00:00",
+      "image": ""
+    },
+    {
+      "title": "Si presenta Calabro: “Appartenenza e un gruppo da riaccendere. Le imprese del Lecce sono arrivate sempre così”",
+      "description": "Al Via del Mare è tutto pronto per la presentazione del nuovo allenatore L'articolo Si presenta Calabro: “Appartenenza e un gruppo da riaccendere. Le imprese del Lecce sono arrivate sempre così” proviene da Calcio Lecce .",
+      "source": "CalcioLecce",
+      "link": "https://www.calciolecce.it/2026/12/28/appartenenza-e-un-gruppo-da-riaccendere-stampa-di-presentazione-di-antonio-calabro",
+      "date": "2026-12-28T09:59:56+00:00",
+      "image": ""
+    },
+    {
+      "title": "Calciomercato invernale al via: incognita Lecce, Tiago Gabriel resta nel mirino del Milan",
+      "description": "Al via le trattative: il centrale piace ai rossoneri per sostituire Gila L'articolo Calciomercato invernale al via: incognita Lecce, Tiago Gabriel resta nel mirino del Milan proviene da Calcio Lecce .",
+      "source": "CalcioLecce",
+      "link": "https://www.calciolecce.it/2026/12/28/calciomercato-invernale-al-via-incognita-lecce-tiago-gabriel-resta-nel-mirino-del-milan",
+      "date": "2026-12-28T08:37:18+00:00",
+      "image": ""
+    },
+    {
+      "title": "Magrì (pres. Francavilla): “Calabro predestinato. Nelle crisi dormiva sul divano nello spogliatoio…”",
+      "description": "Un ritratto del nuovo allenatore giallorosso, visto da chi l'ha conosciuto da vicino L'articolo Magrì (pres. Francavilla): “Calabro predestinato. Nelle crisi dormiva sul divano nello spogliatoio…” proviene da Calcio Lecce .",
+      "source": "CalcioLecce",
+      "link": "https://www.calciolecce.it/2026/12/28/magri-pres-francavilla-calabro-predestinato-nelle-crisi-dormiva-sul-divano-nello-spogliatoio",
+      "date": "2026-12-28T08:33:36+00:00",
       "image": ""
     },
     {
@@ -175,70 +239,6 @@
       "source": "CalcioLecce",
       "link": "https://www.calciolecce.it/2026/12/27/idea-dorgu-per-un-altro-top-team-italiano",
       "date": "2026-12-27T09:08:00+00:00",
-      "image": ""
-    },
-    {
-      "title": "Dall’esonero in B alla Serie A: la rara parabola di Calabro",
-      "description": "Esonerato dal Padova il 29 novembre, Antonio Calabro riparte dal Lecce in Serie A. I precedenti di Ballardini, Maifredi e Scoglio e il debutto col Como. L'articolo Dall’esonero in B alla Serie A: la rara parabola di Calabro proviene da Calcio Lecce .",
-      "source": "CalcioLecce",
-      "link": "https://www.calciolecce.it/2026/12/27/dallesonero-in-b-alla-serie-a-la-rara-parabola-di-calabro",
-      "date": "2026-12-27T09:03:32+00:00",
-      "image": ""
-    },
-    {
-      "title": "Lecce, la rosa meno cara della Serie A",
-      "description": "Valore rose Serie A, Lecce ultimo con 82,2 milioni: i dati Transfermarkt di dicembre 2026 e il confronto con neopromosse e big L'articolo Lecce, la rosa meno cara della Serie A proviene da Calcio Lecce .",
-      "source": "CalcioLecce",
-      "link": "https://www.calciolecce.it/2026/12/27/lecce-la-rosa-meno-cara-della-serie-a",
-      "date": "2026-12-27T08:56:48+00:00",
-      "image": ""
-    },
-    {
-      "title": "Pacilli: “Calabro ti spinge al massimo”",
-      "description": "L'ex esterno giallorosso ha parlato al Corriere dello Sport, lui ha lavorato con mister Calabro ai tempi della Viterbese. L'articolo Pacilli: “Calabro ti spinge al massimo” proviene da Calcio Lecce .",
-      "source": "CalcioLecce",
-      "link": "https://www.calciolecce.it/2026/12/27/pacilli-calabro-ti-spinge-al-massimo",
-      "date": "2026-12-27T08:51:37+00:00",
-      "image": ""
-    },
-    {
-      "title": "Lecce, domani primo allenamento per Calabro. Ora i rinforzi di gennaio",
-      "description": "Apri la notizia originale per leggere tutti i dettagli.",
-      "source": "TeleRama",
-      "link": "https://trnews.it/2026/12/27/lecce-domani-primo-allenamento-per-calabro-ora-i-rinforzi-di-gennaio",
-      "date": "2026-12-27T05:49:47+00:00",
-      "image": ""
-    },
-    {
-      "title": "Il Lecce sceglie Antonio Calabro: è lui il nuovo allenatore. Contratto fino a giugno 2028",
-      "description": "Il club giallorosso affida la panchina al tecnico melendugnese dopo il recente divorzio con Di Francesco. Risolto l'accordo con il Padova dopo l’esonero di fine novembre. Al suo fianco ci sarà anche Fabrizio Del Rosso",
-      "source": "LeccePrima",
-      "link": "https://www.lecceprima.it/sport/calcio/il-lecce-sceglie-antonio-calabro-e-lui-il-nuovo-allenatore-contratto-fino-a-giugno-2028.html",
-      "date": "2026-12-26T18:10:45+00:00",
-      "image": ""
-    },
-    {
-      "title": "Panchina? No, grazie. Adani, Bonucci, Lineker... tutti quelli che hanno detto di no",
-      "description": "L'ex difensore della Juve ha declinato l'offerta del Lecce per restare nello staff azzurro. Adani non volle seguire Mancini all'Inter, Costacurta rinunciò al Pisa per motivi familiari e Neville ha detto no addirittura a tre squadre. Le storie e le ragioni dei rifiuti",
-      "source": "Gazzetta dello Sport",
-      "link": "https://www.gazzetta.it/Calcio/Serie-A/storie/26-12-2026/bonucci-no-lecce-adani-lineker/un-no-tante-motivazioni.shtml",
-      "date": "2026-12-26T18:05:17+00:00",
-      "image": ""
-    },
-    {
-      "title": "La Fede profonda, Padre Pio, la tesi su Antonio Conte e... chi è Calabro, nuovo allenatore del Lecce",
-      "description": "Il 50enne tecnico esonerato dal Padova a novembre è molto credente e all'ex Napoli ha dedicato alcuni passaggi della tesi a Coverciano. La lunga gavetta e le multe a chi bestemmia",
-      "source": "Gazzetta dello Sport",
-      "link": "https://www.gazzetta.it/Calcio/Serie-A/Lecce/26-12-2026/lecce-ritratto-del-nuovo-allenatore-antonio-calabro.shtml",
-      "date": "2026-12-26T17:55:15+00:00",
-      "image": ""
-    },
-    {
-      "title": "Il Lecce al GUERRIERO CALABRO! Ora è ufficiale. Del Rosso nello staff",
-      "description": "LECCE - Ora è anche ufficiale: Antonio Calabro è il nuovo allenatore del Lecce. La società giallorossa ha comunicato di aver affidato al tecnico la conduzione della Prima Squadra, dopo la...",
-      "source": "SoloLecce",
-      "link": "https://www.sololecce.it/news/280264871430/il-lecce-al-guerriero-calabro-ora-e-ufficiale-del-rosso-nello-staff",
-      "date": "2026-12-26T17:12:16+00:00",
       "image": ""
     }
   ]
