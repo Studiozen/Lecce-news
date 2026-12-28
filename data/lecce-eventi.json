@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T06:57:56.331034+00:00",
+  "updatedAt": "2026-12-28T22:43:24.407537+00:00",
   "source": "PitchAPI",
   "status": "available",
   "matches": [
@@ -26,7 +26,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/361ccc535738457a0243002f6424689fc122b0a9d05b4cc7ea7d0fd677add9a1.webp"
           },
           "score_home": 0,
-          "score_away": 0,
+          "score_away": 1,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -43,7 +43,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/f3f573d2705b6a4571b4d7287d4bfa17826a939d7438a6e2ec89298e0081c317.webp"
           },
           "score_home": 0,
-          "score_away": 1,
+          "score_away": 2,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -60,7 +60,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/f3f573d2705b6a4571b4d7287d4bfa17826a939d7438a6e2ec89298e0081c317.webp"
           },
           "score_home": 0,
-          "score_away": 2,
+          "score_away": 3,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -118,7 +118,7 @@
             "position_id": null,
             "image_url": "https://cdn.pitchapi.dev/images/players/265d838f317aa06aa90aaedbf1ca7387527d39870c7070d3e3db18dd8a5ed713.webp"
           },
-          "score_home": 0,
+          "score_home": 1,
           "score_away": 3,
           "is_own_goal": false,
           "is_penalty": false
@@ -178,7 +178,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/b4f754e26ef53824a4833942fcbccb993dc0d3867f989be7768e65d6b3472d99.webp"
           },
           "score_home": 1,
-          "score_away": 3,
+          "score_away": 4,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -279,7 +279,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/9198dadd232eca79736cce7fc17566efee72ed7444c287f5f7bb9579feb06de6.webp"
           },
           "score_home": 1,
-          "score_away": 4,
+          "score_away": 5,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -390,7 +390,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/ad5a2454c16ee2c1347a82173d2e0320f4b2e44bfb50af31dd0f57984ee057d1.webp"
           },
           "score_home": 0,
-          "score_away": 0,
+          "score_away": 1,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -648,7 +648,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/265d838f317aa06aa90aaedbf1ca7387527d39870c7070d3e3db18dd8a5ed713.webp"
           },
           "score_home": 0,
-          "score_away": 0,
+          "score_away": 1,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -888,7 +888,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/81284673553d1cb81eb9929616385df3f5f9865700fbce8fe6df5c96b8dde17d.webp"
           },
           "score_home": 0,
-          "score_away": 0,
+          "score_away": 1,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -905,7 +905,7 @@
             "image_url": "https://cdn.pitchapi.dev/images/players/70d768eb1ee8497bb14214377eb738c74a5c09ae2e1a2b12a856fb0900916d4b.webp"
           },
           "score_home": 0,
-          "score_away": 1,
+          "score_away": 2,
           "is_own_goal": false,
           "is_penalty": false
         },
@@ -921,7 +921,7 @@
             "position_id": null,
             "image_url": "https://cdn.pitchapi.dev/images/players/26cffaece407132edde8b0e922d7eb851a463886d313ae9c2674a8b20528057b.webp"
           },
-          "score_home": 0,
+          "score_home": 1,
           "score_away": 2,
           "is_own_goal": false,
           "is_penalty": false
@@ -1179,7 +1179,7 @@
             "position_id": null,
             "image_url": "https://cdn.pitchapi.dev/images/players/2277468fe51bdc07c945bb34553bee5ca64eaffdf8306d1fbf36a3e31c05a42c.webp"
           },
-          "score_home": 0,
+          "score_home": 1,
           "score_away": 0,
           "is_own_goal": false,
           "is_penalty": false
@@ -1253,7 +1253,7 @@
             "position_id": null,
             "image_url": "https://cdn.pitchapi.dev/images/players/2277468fe51bdc07c945bb34553bee5ca64eaffdf8306d1fbf36a3e31c05a42c.webp"
           },
-          "score_home": 1,
+          "score_home": 2,
           "score_away": 0,
           "is_own_goal": false,
           "is_penalty": false
@@ -1468,7 +1468,7 @@
             "position_id": null,
             "image_url": "https://cdn.pitchapi.dev/images/players/a04a61e952222de9aa24c4b00712d9d643bb6ccab217503c9adb9f6f93949f37.webp"
           },
-          "score_home": 2,
+          "score_home": 3,
           "score_away": 0,
           "is_own_goal": false,
           "is_penalty": false
