@@ -1,28 +1,6 @@
 {
-  "updatedAt": "2026-12-30T08:20:45.108004+00:00",
+  "updatedAt": "2026-12-30T16:21:53.243902+00:00",
   "transfers": [
-    {
-      "player": "Tiago Gabriel",
-      "operation": "Interesse / indiscrezione",
-      "from": "Da verificare",
-      "to": "Da verificare",
-      "status": "Indiscrezione",
-      "source": "CalcioLecce",
-      "link": "https://www.calciolecce.it/2026/12/29/lucca-verso-il-genoa-un-trasferimento-che-puo-interessare-anche-al-lecce",
-      "title": "Lucca verso il Genoa, un trasferimento che può interessare anche al Lecce",
-      "date": "2026-12-29T17:26:56+00:00"
-    },
-    {
-      "player": "Tiago Gabriel",
-      "operation": "Interesse / indiscrezione",
-      "from": "Da verificare",
-      "to": "Da verificare",
-      "status": "Trattativa",
-      "source": "CalcioLecce",
-      "link": "https://www.calciolecce.it/2026/12/29/troppa-distanza-tra-domanda-e-offerta-tiago-gabriel-potrebbe-restare-fino-a-giugno",
-      "title": "Troppa distanza tra domanda e offerta: Tiago Gabriel potrebbe restare fino a giugno",
-      "date": "2026-12-29T13:58:08+00:00"
-    },
     {
       "player": "Tiago Gabriel",
       "operation": "Interesse / indiscrezione",
@@ -33,17 +11,6 @@
       "link": "https://www.sololecce.it/news/181480623622/mercato-milan-sempre-piu-su-tiago-gabriel-il-lecce-non-fa-sconti",
       "title": "MERCATO: MILAN sempre più su TIAGO GABRIEL, il Lecce non fa sconti",
       "date": "2026-12-22T10:24:51+00:00"
-    },
-    {
-      "player": "Tiago Gabriel",
-      "operation": "Cessione",
-      "from": "Lecce",
-      "to": "Da verificare",
-      "status": "Trattativa",
-      "source": "TeleRama",
-      "link": "https://trnews.it/2026/12/29/lecce-prime-valutazioni-di-calabro-fra-campionato-e-mercato",
-      "title": "Lecce, prime valutazioni di Calabro fra campionato e mercato",
-      "date": "2026-12-29T13:01:34+00:00"
     }
   ]
 }
