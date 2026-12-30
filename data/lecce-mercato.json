@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2026-12-30T01:28:27.921737+00:00",
+  "updatedAt": "2026-12-30T08:20:45.108004+00:00",
   "transfers": [
+    {
+      "player": "Tiago Gabriel",
+      "operation": "Interesse / indiscrezione",
+      "from": "Da verificare",
+      "to": "Da verificare",
+      "status": "Indiscrezione",
+      "source": "CalcioLecce",
+      "link": "https://www.calciolecce.it/2026/12/29/lucca-verso-il-genoa-un-trasferimento-che-puo-interessare-anche-al-lecce",
+      "title": "Lucca verso il Genoa, un trasferimento che può interessare anche al Lecce",
+      "date": "2026-12-29T17:26:56+00:00"
+    },
     {
       "player": "Tiago Gabriel",
       "operation": "Interesse / indiscrezione",
