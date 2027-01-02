@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T07:05:09.545412+00:00",
+  "updatedAt": "2027-01-02T14:24:13.953347+00:00",
   "transfers": [
     {
       "player": "Dorgu",
@@ -11,28 +11,6 @@
       "link": "https://www.calciolecce.it/2027/01/01/perche-litalia-per-imparare-a-difendere-dorgu-racconta-il-suo-lecce",
       "title": "“Perché l’Italia? Per imparare a difendere”: Dorgu racconta il suo Lecce",
       "date": "2027-01-01T20:34:35+00:00"
-    },
-    {
-      "player": "Ivan Romero",
-      "operation": "Cessione",
-      "from": "Lecce",
-      "to": "Da verificare",
-      "status": "Indiscrezione",
-      "source": "CalcioLecce",
-      "link": "https://www.calciolecce.it/2027/01/01/qui-como-piace-ivan-romero-il-levante-apre-alla-cessione",
-      "title": "Qui Como: piace Ivan Romero, il Levante apre alla cessione",
-      "date": "2027-01-01T12:33:18+00:00"
-    },
-    {
-      "player": "Lassana Coulibaly",
-      "operation": "Interesse / indiscrezione",
-      "from": "Da verificare",
-      "to": "Da verificare",
-      "status": "Trattativa",
-      "source": "CalcioLecce",
-      "link": "https://www.calciolecce.it/2027/01/01/coulibaly-il-lecce-pronto-a-usare-lopzione",
-      "title": "Coulibaly, il Lecce pronto a usare l’opzione",
-      "date": "2027-01-01T12:30:25+00:00"
     }
   ]
 }
