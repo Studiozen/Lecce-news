@@ -1,6 +1,17 @@
 {
-  "updatedAt": "2027-01-02T00:37:55.413310+00:00",
+  "updatedAt": "2027-01-02T07:05:09.545412+00:00",
   "transfers": [
+    {
+      "player": "Dorgu",
+      "operation": "Prestito",
+      "from": "Manchester United",
+      "to": "Da verificare",
+      "status": "Indiscrezione",
+      "source": "CalcioLecce",
+      "link": "https://www.calciolecce.it/2027/01/01/perche-litalia-per-imparare-a-difendere-dorgu-racconta-il-suo-lecce",
+      "title": "“Perché l’Italia? Per imparare a difendere”: Dorgu racconta il suo Lecce",
+      "date": "2027-01-01T20:34:35+00:00"
+    },
     {
       "player": "Ivan Romero",
       "operation": "Cessione",
